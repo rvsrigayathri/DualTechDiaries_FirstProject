@@ -54,8 +54,9 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
     <div className="action-bar">
       <div className="action-bar-left">
         {statusLabel && (
-          <span className={`save-status ${statusLabel.cls}`}>
-            {statusLabel.icon} {statusLabel.text}
+          <span className={`save-status ${statusLabel.cls}`} title={statusLabel.text}>
+            <span className="save-status-icon">{statusLabel.icon}</span>
+            <span className="save-status-text">{statusLabel.text}</span>
           </span>
         )}
       </div>
@@ -63,33 +64,34 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
       <div className="action-bar-right">
         <button
           type="button"
-          className="btn btn-ghost btn-danger-ghost"
+          className="btn btn-ghost btn-danger-ghost btn-action-reset"
           onClick={handleReset}
           title="Clear all resume data"
         >
-          🗑 Reset
+          🗑 <span className="btn-text">Reset</span>
         </button>
 
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-ghost btn-action-edit"
           onClick={onEdit}
           title="Scroll to top of form"
         >
-          ✏️ Edit
+          ✏️ <span className="btn-text">Edit</span>
         </button>
 
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-ghost btn-action-save"
           onClick={onSave}
+          title="Save resume to cloud"
         >
-          💾 Save
+          💾 <span className="btn-text">Save</span>
         </button>
 
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary btn-action-download"
           disabled={!isValid}
           onClick={isValid ? handlePrint : undefined}
           title={isValid ? 'Print or Save as PDF' : (validationMessage || 'Fill in name and valid email first')}
