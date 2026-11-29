@@ -54,9 +54,8 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
     <div className="action-bar">
       <div className="action-bar-left">
         {statusLabel && (
-          <span className={`save-status ${statusLabel.cls}`} title={statusLabel.text}>
-            <span className="save-status-icon">{statusLabel.icon}</span>
-            <span className="save-status-text">{statusLabel.text}</span>
+          <span className={`save-status ${statusLabel.cls}`}>
+            {statusLabel.icon} {statusLabel.text}
           </span>
         )}
       </div>
@@ -68,7 +67,7 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
           onClick={handleReset}
           title="Clear all resume data"
         >
-          🗑 <span className="btn-text">Reset</span>
+          🗑 Reset
         </button>
 
         <button
@@ -77,16 +76,16 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
           onClick={onEdit}
           title="Scroll to top of form"
         >
-          ✏️ <span className="btn-text">Edit</span>
+          ✏️ Edit
         </button>
 
         <button
           type="button"
           className="btn btn-ghost btn-action-save"
           onClick={onSave}
-          title="Save resume to cloud"
+          title="Save resume draft"
         >
-          💾 <span className="btn-text">Save</span>
+          💾 Save
         </button>
 
         <button
