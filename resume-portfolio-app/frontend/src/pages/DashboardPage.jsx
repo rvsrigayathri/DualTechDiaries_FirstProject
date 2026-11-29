@@ -456,7 +456,7 @@ export default function DashboardPage({ onNavigate, onLoadResume, onCreateNew })
                     <div className="dash-timeline-bullet" />
                     <div className="dash-timeline-body">
                       <div className="dash-timeline-head">
-                        <strong>Saved & Updated: {r.title || r.fullName || 'Resume'}</strong>
+                        <strong className="dash-timeline-title">Saved: {r.title || r.fullName || 'Resume'}</strong>
                         <span className="dash-timeline-time">
                           {r.updatedAt ? new Date(r.updatedAt).toLocaleDateString([], {
                             month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'

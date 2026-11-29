@@ -2822,11 +2822,21 @@ a { color: var(--blue); text-decoration: none; }
 
 .dash-workspace-wrapper {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   background: #f8fafc;
   display: flex;
   flex-direction: column;
   font-family: inherit;
   color: var(--text);
+  box-sizing: border-box;
+}
+
+.dash-workspace-wrapper *,
+.dash-workspace-wrapper *::before,
+.dash-workspace-wrapper *::after {
+  box-sizing: border-box;
 }
 
 /* ── 1. Top Navbar ── */
@@ -3897,18 +3907,251 @@ a { color: var(--blue); text-decoration: none; }
 }
 
 @media (max-width: 768px) {
+  /* Navbar adjustments */
+  .dash-nav-container {
+    height: auto;
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dash-brand-block {
+    gap: 8px;
+  }
+  .dash-brand-logo-frame {
+    width: 36px;
+    height: 36px;
+  }
+  .dash-parent-company {
+    font-size: 10px;
+  }
+  .dash-product-name {
+    font-size: 15px;
+  }
+  .dash-nav-user-actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+  .dash-user-chip {
+    padding: 3px 8px;
+    gap: 6px;
+  }
+  .dash-user-email {
+    display: none; /* Hide long email on small screens to avoid horizontal blowout */
+  }
+  .dash-logout-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  /* Main content container */
+  .dash-main-content {
+    padding: 16px 12px;
+  }
+  .dash-content-container {
+    gap: 18px;
+    max-width: 100%;
+  }
+
+  /* Hero Banner */
   .dash-hero-banner {
-    padding: 28px 24px;
+    padding: 24px 16px;
     flex-direction: column;
+    border-radius: 14px;
+    gap: 16px;
+  }
+  .dash-hero-title {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  .dash-hero-subtitle {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .dash-hero-btns {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+  .dash-hero-btns button {
+    width: 100%;
   }
   .dash-hero-right {
     display: none;
   }
-  .dash-footer-top {
+
+  /* Stats cards */
+  .dash-stat-card {
+    padding: 18px 16px;
+    border-radius: 14px;
+  }
+  .dash-stat-value {
+    font-size: 26px;
+  }
+
+  /* Quick actions */
+  .dash-quick-actions-bar {
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .quick-action-chips {
+    width: 100%;
+  }
+  .quick-action-chip {
+    flex: 1 1 calc(50% - 8px);
+    text-align: center;
+    font-size: 11px;
+    padding: 7px 8px;
+  }
+
+  /* Section cards */
+  .dash-section-card {
+    padding: 20px 14px;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .dash-section-title {
+    font-size: 19px;
+  }
+  .dash-section-subtitle {
+    font-size: 12px;
+  }
+  .dash-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .dash-section-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  /* Resume Cards Grid */
+  .dash-resume-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
+    width: 100%;
+  }
+  .dash-resume-card {
+    width: 100%;
+    min-width: 0; /* Prevents flex/grid child overflow */
+    padding: 16px 14px;
+  }
+  .dash-card-title {
+    font-size: 16px;
+    word-break: break-word;
+  }
+  .dash-card-role, .dash-card-email {
+    font-size: 12px;
+    word-break: break-all;
   }
   .dash-card-actions-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .dash-btn-delete {
+    grid-column: span 2;
+    text-align: center;
+    justify-content: center;
+    padding: 7px;
+  }
+
+  /* Timeline */
+  .dash-timeline-list {
+    padding-left: 14px;
+  }
+  .dash-timeline-bullet {
+    left: -14px;
+  }
+  .dash-timeline-body {
+    padding: 10px 12px;
+  }
+  .dash-timeline-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .dash-timeline-title {
+    font-size: 12.5px;
+    word-break: break-word;
+  }
+  .dash-timeline-time {
+    font-size: 10.5px;
+  }
+  .dash-timeline-desc {
+    font-size: 11px;
+    word-break: break-word;
+  }
+
+  /* Company banner */
+  .dash-company-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .dash-company-logo-large {
+    width: 80px;
+    height: 80px;
+    align-self: center;
+  }
+  .dash-company-title {
+    font-size: 20px;
+  }
+  .dash-company-tagline {
+    font-size: 13.5px;
+  }
+  .dash-company-subtagline {
+    font-size: 12px;
+  }
+  .dash-company-summary {
+    font-size: 12.5px;
+  }
+
+  /* Product spotlight */
+  .dash-product-spotlight-card {
+    padding: 20px 16px;
+  }
+  .dash-product-headline {
+    font-size: 16px;
+  }
+  .dash-product-p {
+    font-size: 12.5px;
+  }
+  .dash-feature-tags span {
+    font-size: 10.5px;
+    padding: 3px 8px;
+  }
+  .dash-product-btn-row button {
+    width: 100%;
+  }
+
+  /* Contact Channels */
+  .dash-contact-tile {
+    padding: 14px 16px;
+    gap: 12px;
+    width: 100%;
+    word-break: break-all;
+  }
+  .dash-tile-val {
+    font-size: 12.5px;
+  }
+
+  /* Footer */
+  .dash-footer-container {
+    padding: 32px 16px 20px;
+  }
+  .dash-footer-top {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .dash-footer-brand {
+    flex-direction: row;
+    align-items: center;
   }
 }
 
