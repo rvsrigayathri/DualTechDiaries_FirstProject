@@ -24,7 +24,7 @@ services:
       - key: SPRING_DATASOURCE_DRIVER
         value: org.postgresql.Driver
       - key: CORS_ALLOWED_ORIGINS
-        value: http://localhost:5173,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app
+        value: http://localhost:5173,https://frontend-rose-pi-53.vercel.app,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app
 
 databases:
   - name: resumecraft-db

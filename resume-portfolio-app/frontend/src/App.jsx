@@ -6,9 +6,17 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import DashboardPage from './pages/DashboardPage'
 import HomePage from './pages/HomePage'
 import { clearStoredBackendId } from './api/resume'
+import companyLogo from './assets/company-logo.jpg'
 
 function AppContent() {
-  const { user, isAuthenticated, loading } = useAuth()
+  const {
+    isAuthenticated,
+    loading,
+    verificationError,
+    retrySessionVerification,
+    continueWithSavedSession,
+    logout
+  } = useAuth()
 
   // Routing based on hash (works seamlessly on Vercel without server rewrites)
   const getRouteFromHash = () => {
@@ -66,9 +74,9 @@ function AppContent() {
     setRoute(destination)
   }
 
-  // Handle protected route redirects
+  // Handle protected route redirects once session check completes cleanly
   useEffect(() => {
-    if (!loading) {
+    if (!loading && !verificationError) {
       if (!isAuthenticated && (route === 'dashboard' || route === 'builder')) {
         window.location.hash = '#/login'
         setRoute('login')
@@ -77,16 +85,66 @@ function AppContent() {
         setRoute('dashboard')
       }
     }
-  }, [isAuthenticated, loading, route])
+  }, [isAuthenticated, loading, verificationError, route])
 
-  // Loading state during initial session verification
-  if (loading) {
+  // Branded session verification loading & recovery screen
+  if (loading || verificationError) {
     return (
       <div className="auth-splash-loader">
         <div className="auth-splash-card">
-          <div className="auth-brand-badge">📄 ResumeCraft</div>
-          <div className="spinner" />
-          <p>Verifying secure session…</p>
+          <div className="auth-splash-brand">
+            <div className="auth-splash-logo-frame">
+              <img
+                src={companyLogo}
+                alt="DualTechDiaries - Bridging Heritage and Technology"
+                className="auth-splash-logo"
+              />
+            </div>
+            <div className="auth-splash-company">DualTechDiaries</div>
+            <div className="auth-brand-badge">📄 ResumeCraft</div>
+          </div>
+
+          {loading ? (
+            <div className="auth-splash-status" role="status" aria-live="polite">
+              <div className="spinner" />
+              <h2>Verifying secure session…</h2>
+              <p>Connecting to the ResumeCraft server. This may take a few seconds while waking up.</p>
+            </div>
+          ) : (
+            <div className="auth-splash-error" role="alert">
+              <div className="auth-splash-error-icon">⚠️</div>
+              <h2>Connection Delayed or Unavailable</h2>
+              <p className="auth-splash-error-msg">{verificationError.message}</p>
+
+              <div className="auth-splash-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={retrySessionVerification}
+                >
+                  🔄 Retry
+                </button>
+
+                {verificationError.canContinueOffline && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={continueWithSavedSession}
+                  >
+                    ⚡ Continue with Saved Session
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={logout}
+                >
+                  Sign In Again
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     )

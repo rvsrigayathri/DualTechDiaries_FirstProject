@@ -6,13 +6,22 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '
 
 const TOKEN_KEY = 'resumecraft_auth_token'
 const USER_KEY = 'resumecraft_auth_user'
-const REMEMBER_KEY = 'resumecraft_remember_me'
+
+export const SESSION_VERIFY_TIMEOUT_MS = 9000
 
 export function getAuthToken() {
   try {
     return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || null
   } catch {
     return null
+  }
+}
+
+export function isRememberedSession() {
+  try {
+    return Boolean(localStorage.getItem(TOKEN_KEY))
+  } catch {
+    return true
   }
 }
 
@@ -69,6 +78,16 @@ export function clearStoredUser() {
 }
 
 /**
+ * Helper to sanitize error creation without exposing sensitive tokens.
+ */
+function createAuthError(message, code, status = null) {
+  const err = new Error(message)
+  err.code = code
+  if (status !== null) err.status = status
+  return err
+}
+
+/**
  * Register a new user account.
  */
 export async function registerUser({ fullName, email, password, confirmPassword }) {
@@ -103,29 +122,64 @@ export async function loginUser({ email, password }) {
 }
 
 /**
- * Verify current session and retrieve user data.
+ * Verify current session and retrieve user data with AbortController timeout.
+ * Preserves Bearer JWT header and never exposes the token in errors or logs.
  */
-export async function fetchCurrentUser(token) {
+export async function fetchCurrentUser(token, timeoutMs = SESSION_VERIFY_TIMEOUT_MS) {
   const authToken = token || getAuthToken()
   if (!authToken) return null
 
-  const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
-    headers: {
-      'Authorization': `Bearer ${authToken}`
-    }
-  })
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
 
-  if (!res.ok) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      },
+      signal: controller.signal
+    })
+
     if (res.status === 401) {
       clearAuthToken()
       clearStoredUser()
       return null
     }
-    throw new Error(`Session verification failed: HTTP ${res.status}`)
-  }
 
-  const data = await res.json()
-  return data.user
+    if (!res.ok) {
+      throw createAuthError(
+        `Session verification failed (HTTP ${res.status}). The server may be temporarily unavailable.`,
+        'SERVER_ERROR',
+        res.status
+      )
+    }
+
+    const data = await res.json().catch(() => {
+      throw createAuthError(
+        'Received an unexpected response from the authentication server.',
+        'SERVER_ERROR',
+        res.status
+      )
+    })
+    return data?.user || null
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw createAuthError(
+        'Connection timed out while verifying your session. The server may be waking up or unreachable.',
+        'TIMEOUT'
+      )
+    }
+    if (err?.code === 'SERVER_ERROR') {
+      throw err
+    }
+    throw createAuthError(
+      'Unable to reach the authentication server. Please check your network connection.',
+      'NETWORK_ERROR'
+    )
+  } finally {
+    clearTimeout(timeoutId)
+  }
 }
 
 /**

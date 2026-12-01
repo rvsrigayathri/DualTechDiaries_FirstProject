@@ -192,6 +192,18 @@ class AuthControllerTest {
     }
 
     @Test
+    void getCurrentUser_withInvalidOrMissingToken_returnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value("unauthorized"));
+
+        mockMvc.perform(get("/api/auth/me")
+                .header("Authorization", "Bearer invalid.jwt.token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value("unauthorized"));
+    }
+
+    @Test
     void forgotPassword_and_resetPassword_flowWorks() throws Exception {
         // 1. Register user
         String regPayload = """

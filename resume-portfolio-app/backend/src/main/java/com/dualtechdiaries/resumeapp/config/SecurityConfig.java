@@ -32,7 +32,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${cors.allowed-origins:http://localhost:5173,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app}")
+    @Value("${cors.allowed-origins:http://localhost:5173,https://frontend-rose-pi-53.vercel.app,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app}")
     private String allowedOrigins;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
@@ -80,8 +80,14 @@ public class SecurityConfig {
                 // Health endpoint
                 .requestMatchers("/api/health", "/api/health/**").permitAll()
 
-                // Authentication endpoints
-                .requestMatchers("/api/auth/**").permitAll()
+                // Public authentication endpoints
+                .requestMatchers(
+                    "/api/auth/register",
+                    "/api/auth/login",
+                    "/api/auth/forgot-password",
+                    "/api/auth/reset-password"
+                ).permitAll()
+                .requestMatchers("/api/auth/me").authenticated()
 
                 // H2 console for local development
                 .requestMatchers("/h2-console/**").permitAll()

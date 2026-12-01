@@ -14,7 +14,7 @@ import java.util.Arrays;
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
-    @Value("${cors.allowed-origins:http://localhost:5173,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app}")
+    @Value("${cors.allowed-origins:http://localhost:5173,https://frontend-rose-pi-53.vercel.app,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app}")
     private String allowedOrigins;
 
     @Override
