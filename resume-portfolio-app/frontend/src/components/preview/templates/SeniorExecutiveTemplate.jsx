@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
 
 /**
  * 8. Senior Executive Template
@@ -11,7 +11,9 @@ export default function SeniorExecutiveTemplate({
   secondaryColor = '#312e81',
   fontFamily = 'Georgia',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -19,6 +21,8 @@ export default function SeniorExecutiveTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Inter' ? 'Inter, sans-serif' : 'Georgia, serif'
   const leadershipSkills = [
@@ -32,11 +36,12 @@ export default function SeniorExecutiveTemplate({
       {/* Executive Letterhead Header */}
       <header className="rt-sr-exec-head">
         {isPhotoVisible && personal.photoUrl && (
-          <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ marginBottom: 12, display: 'flex', justifyContent: getPhotoJustify(align, 'center') }}>
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={68}
               border={`2.5px solid ${accentColor}`}
             />

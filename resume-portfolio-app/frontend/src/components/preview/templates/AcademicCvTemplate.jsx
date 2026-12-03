@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
 
 /**
  * 6. Academic CV Template
@@ -10,7 +10,9 @@ export default function AcademicCvTemplate({
   secondaryColor = '#1f2937',
   fontFamily = 'Georgia',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -18,6 +20,8 @@ export default function AcademicCvTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Inter' ? 'Inter, sans-serif' : 'Georgia, serif'
 
@@ -26,11 +30,12 @@ export default function AcademicCvTemplate({
       {/* Centered Academic Header */}
       <div className="rt-acad-header">
         {isPhotoVisible && personal.photoUrl && (
-          <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ marginBottom: 12, display: 'flex', justifyContent: getPhotoJustify(align, 'center') }}>
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={64}
               border="2px solid #9ca3af"
             />

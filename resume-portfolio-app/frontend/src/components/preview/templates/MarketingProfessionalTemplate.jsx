@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 /**
  * 9. Marketing Professional Template
@@ -10,7 +10,9 @@ export default function MarketingProfessionalTemplate({
   secondaryColor = '#c2410c',
   fontFamily = 'Inter',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -18,6 +20,8 @@ export default function MarketingProfessionalTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
   const allSkills = [
@@ -31,12 +35,13 @@ export default function MarketingProfessionalTemplate({
     <div className="rt-marketing" style={{ fontFamily: ff }}>
       {/* Vibrant Marketing Header */}
       <div className="rt-mkt-banner" style={{ background: `linear-gradient(90deg, ${secondaryColor}, ${accentColor})` }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={getPhotoRowStyle(align, 'left', { gap: 16 })}>
           {isPhotoVisible && personal.photoUrl && (
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={64}
               border="2.5px solid rgba(255,255,255,0.7)"
             />

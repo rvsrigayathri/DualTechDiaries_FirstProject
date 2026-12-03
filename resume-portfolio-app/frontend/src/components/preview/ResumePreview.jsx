@@ -159,7 +159,7 @@ export default function ResumePreview({ data, onUpdateSettings }) {
           </button>
         </div>
 
-        {/* Row 3: Profile Photo Visibility & Shape */}
+        {/* Row 3: Profile Photo Visibility, Shape & Alignment */}
         <div className="preview-controls-row">
           <span className="preview-controls-label">Photo</span>
           <div className="photo-controls-group">
@@ -173,7 +173,7 @@ export default function ResumePreview({ data, onUpdateSettings }) {
               {settings.showPhoto !== false ? 'Photo: Shown' : 'Photo: Hidden'}
             </button>
 
-            <span className="preview-controls-label" style={{ marginLeft: 10 }}>Shape</span>
+            <span className="preview-controls-label" style={{ marginLeft: 8 }}>Shape</span>
             <div className="photo-shape-pills">
               {[
                 { value: 'circle', label: '◯ Circle' },
@@ -190,6 +190,49 @@ export default function ResumePreview({ data, onUpdateSettings }) {
                 </button>
               ))}
             </div>
+
+            <span className="preview-controls-label" style={{ marginLeft: 8 }}>Align</span>
+            <div className="photo-shape-pills">
+              {[
+                { value: 'auto', label: 'Auto' },
+                { value: 'left', label: '⬅ Left' },
+                { value: 'center', label: '⬛ Center' },
+                { value: 'right', label: '➡ Right' }
+              ].map(al => (
+                <button
+                  key={al.value}
+                  type="button"
+                  className={`shape-pill${(settings.photoAlign || 'auto') === al.value ? ' active' : ''}`}
+                  onClick={() => onUpdateSettings('photoAlign', al.value)}
+                  title={`Align photo ${al.value} in resume header`}
+                >
+                  {al.label}
+                </button>
+              ))}
+            </div>
+
+            {data?.personal?.photoUrl && (
+              <>
+                <span className="preview-controls-label" style={{ marginLeft: 8 }}>Focus</span>
+                <div className="photo-shape-pills">
+                  {[
+                    { value: 'top', label: '⬆ Top' },
+                    { value: 'center', label: '⊙ Center' },
+                    { value: 'bottom', label: '⬇ Bottom' }
+                  ].map(fc => (
+                    <button
+                      key={fc.value}
+                      type="button"
+                      className={`shape-pill${(settings.photoFocus || 'center') === fc.value ? ' active' : ''}`}
+                      onClick={() => onUpdateSettings('photoFocus', fc.value)}
+                      title={`Align image focal crop to ${fc.value}`}
+                    >
+                      {fc.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
             {!data?.personal?.photoUrl && (
               <span className="photo-hint-text">
@@ -254,6 +297,8 @@ export default function ResumePreview({ data, onUpdateSettings }) {
             sidebarPosition={settings.sidebarPosition || 'left'}
             showPhoto={settings.showPhoto !== false}
             photoShape={settings.photoShape || 'circle'}
+            photoAlign={settings.photoAlign || 'auto'}
+            photoFocus={settings.photoFocus || 'center'}
           />
         </div>
       </div>

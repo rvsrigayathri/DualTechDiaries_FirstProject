@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 /**
  * 11. Minimalist Template
@@ -10,7 +10,9 @@ export default function MinimalistTemplate({
   accentColor = '#18181b',
   fontFamily = 'Inter',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -18,6 +20,8 @@ export default function MinimalistTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
   const allSkills = [
@@ -32,12 +36,13 @@ export default function MinimalistTemplate({
   return (
     <div className="rt-minimal" style={{ fontFamily: ff }}>
       {/* Minimal Header */}
-      <header className="rt-min-header" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <header className="rt-min-header" style={getPhotoRowStyle(align, 'left', { gap: 16 })}>
         {isPhotoVisible && personal.photoUrl && (
           <ProfilePhoto
             photoUrl={personal.photoUrl}
             fullName={personal.fullName}
             shape={shape}
+            focus={focus}
             size={56}
             border="1.5px solid #d4d4d8"
           />

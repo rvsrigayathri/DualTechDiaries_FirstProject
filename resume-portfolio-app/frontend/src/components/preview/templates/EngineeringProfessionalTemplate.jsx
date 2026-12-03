@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 /**
  * 10. Engineering Professional Template
@@ -11,7 +11,9 @@ export default function EngineeringProfessionalTemplate({
   secondaryColor = '#0369a1',
   fontFamily = 'Inter',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -19,6 +21,8 @@ export default function EngineeringProfessionalTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
   const engineeringSkills = [
@@ -32,12 +36,13 @@ export default function EngineeringProfessionalTemplate({
     <div className="rt-eng" style={{ fontFamily: ff }}>
       {/* Header */}
       <div className="rt-eng-header" style={{ borderLeft: `6px solid ${accentColor}` }}>
-        <div className="rt-eng-title-group" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div className="rt-eng-title-group" style={getPhotoRowStyle(align, 'left', { gap: 14 })}>
           {isPhotoVisible && personal.photoUrl && (
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={58}
               border={`2px solid ${accentColor}`}
             />

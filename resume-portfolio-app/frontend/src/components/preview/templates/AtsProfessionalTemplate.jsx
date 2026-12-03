@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 /**
  * 1. ATS Professional Template
@@ -10,7 +10,9 @@ export default function AtsProfessionalTemplate({
   accentColor = '#111827',
   fontFamily = 'Inter',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -19,6 +21,8 @@ export default function AtsProfessionalTemplate({
   // ATS templates default to photo hidden for parsing compliance, but respect explicit user toggle
   const isPhotoVisible = showPhoto === true || (settings?.showPhoto === true)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
   const contactParts = [
@@ -39,11 +43,20 @@ export default function AtsProfessionalTemplate({
     { label: 'Core Competencies', list: skills.soft }
   ].filter(c => c.list && c.list.length > 0)
 
+  const effAlign = (!align || align === 'auto') ? 'right' : align
+  const atsHeaderStyle = !isPhotoVisible || !personal.photoUrl
+    ? undefined
+    : effAlign === 'center'
+      ? { display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', textAlign: 'center', gap: 10 }
+      : effAlign === 'left'
+        ? { display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 16 }
+        : { display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }
+
   return (
     <div className="rt-ats-pro" style={{ fontFamily: ff }}>
       {/* Header */}
-      <div className="rt-ats-pro-header" style={isPhotoVisible && personal.photoUrl ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 } : undefined}>
-        <div style={isPhotoVisible && personal.photoUrl ? { flex: 1 } : undefined}>
+      <div className="rt-ats-pro-header" style={atsHeaderStyle}>
+        <div style={isPhotoVisible && personal.photoUrl && effAlign !== 'center' ? { flex: 1 } : undefined}>
           <h1 className="rt-ats-pro-name">{personal.fullName || 'Your Name'}</h1>
           {career.desiredRole && <div className="rt-ats-pro-role">{career.desiredRole}</div>}
           {contactParts.length > 0 && (
@@ -57,6 +70,7 @@ export default function AtsProfessionalTemplate({
             photoUrl={personal.photoUrl}
             fullName={personal.fullName}
             shape={shape}
+            focus={focus}
             size={60}
             border="2px solid #111827"
           />

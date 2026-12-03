@@ -1,47 +1,44 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import SectionHeader from '../ui/SectionHeader'
+import PhotoCropModal from '../ui/PhotoCropModal'
 
 const COUNTRY_CODES = [
   '+91', '+1', '+44', '+61', '+971', '+65', '+49', '+33', '+81', '+86',
   '+7', '+55', '+27', '+234', '+92', '+880', '+94', '+977', '+60', '+62'
 ]
 
-export default function PersonalInfo({ personal, onChange, getError, onTouch }) {
+export default function PersonalInfo({
+  personal,
+  onChange,
+  getError,
+  onTouch,
+  photoShape = 'circle',
+  onShapeChange
+}) {
   const fileInputRef = useRef(null)
+  const [cropSource, setCropSource] = useState(null)
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0]
+    e.target.value = '' // allow re-selecting the same file later
     if (!file) return
     if (!file.type.startsWith('image/')) return
 
-    // Compress image to max 300×300 px before storing as base64
-    // This keeps localStorage usage small (< 50 KB instead of several MB)
-    const img = new Image()
-    const objectUrl = URL.createObjectURL(file)
-    img.onload = () => {
-      URL.revokeObjectURL(objectUrl)
-      const MAX = 300
-      let { width, height } = img
-      if (width > MAX || height > MAX) {
-        const ratio = Math.min(MAX / width, MAX / height)
-        width  = Math.round(width  * ratio)
-        height = Math.round(height * ratio)
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      if (ev.target?.result) {
+        setCropSource(ev.target.result)
       }
-      const canvas = document.createElement('canvas')
-      canvas.width  = width
-      canvas.height = height
-      canvas.getContext('2d').drawImage(img, 0, 0, width, height)
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
-      onChange('photoUrl', dataUrl)
     }
-    img.onerror = () => {
-      // Fallback: read raw if canvas fails
-      URL.revokeObjectURL(objectUrl)
-      const reader = new FileReader()
-      reader.onload = (ev) => onChange('photoUrl', ev.target.result)
-      reader.readAsDataURL(file)
+    reader.readAsDataURL(file)
+  }
+
+  const handleApplyCrop = (croppedDataUrl, chosenShape) => {
+    onChange('photoUrl', croppedDataUrl)
+    if (onShapeChange && chosenShape) {
+      onShapeChange(chosenShape)
     }
-    img.src = objectUrl
+    setCropSource(null)
   }
 
   return (
@@ -52,7 +49,7 @@ export default function PersonalInfo({ personal, onChange, getError, onTouch }) 
         {/* Profile Photo */}
         <div>
           <label className="field" style={{ marginBottom: 6, fontSize: 12.5, fontWeight: 600, display: 'block' }}>
-            Profile Photo <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
+            Profile Photo <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional · supports crop &amp; alignment)</span>
           </label>
           <div
             className="photo-upload-row"
@@ -64,16 +61,29 @@ export default function PersonalInfo({ personal, onChange, getError, onTouch }) 
               <div className="photo-avatar-placeholder">👤</div>
             )}
             <div className="photo-upload-text">
-              <div className="photo-upload-label">Click to upload photo</div>
-              <div className="photo-upload-sub">JPG, PNG or WEBP · Max 2 MB</div>
+              <div className="photo-upload-label">
+                {personal.photoUrl ? 'Click to upload a different photo' : 'Click to upload photo'}
+              </div>
+              <div className="photo-upload-sub">JPG, PNG or WEBP · Interactive cropper opens automatically</div>
             </div>
             {personal.photoUrl && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-xs"
-                style={{ marginLeft: 'auto' }}
-                onClick={(e) => { e.stopPropagation(); onChange('photoUrl', '') }}
-              >Remove</button>
+              <div className="photo-upload-actions" onClick={e => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-xs"
+                  onClick={() => setCropSource(personal.photoUrl)}
+                  title="Crop, zoom, rotate, or align this photo"
+                >
+                  ✂️ Crop / Align
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  onClick={() => onChange('photoUrl', '')}
+                >
+                  Remove
+                </button>
+              </div>
             )}
           </div>
           <input
@@ -84,6 +94,16 @@ export default function PersonalInfo({ personal, onChange, getError, onTouch }) 
             onChange={handlePhotoChange}
           />
         </div>
+
+        {cropSource && (
+          <PhotoCropModal
+            imageSrc={cropSource}
+            initialShape={photoShape}
+            onCancel={() => setCropSource(null)}
+            onApply={handleApplyCrop}
+            onShapeChange={onShapeChange}
+          />
+        )}
 
         {/* Full Name */}
         <div className="field">

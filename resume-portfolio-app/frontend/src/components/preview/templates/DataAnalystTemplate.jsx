@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 /**
  * 5. Data Analyst Template
@@ -10,7 +10,9 @@ export default function DataAnalystTemplate({
   secondaryColor = '#134e4a',
   fontFamily = 'Inter',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -18,6 +20,8 @@ export default function DataAnalystTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
 
@@ -33,12 +37,13 @@ export default function DataAnalystTemplate({
     <div className="rt-data-analyst" style={{ fontFamily: ff }}>
       {/* Header */}
       <div className="rt-da-header">
-        <div className="rt-da-header-left" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div className="rt-da-header-left" style={getPhotoRowStyle(align, 'left', { gap: 14 })}>
           {isPhotoVisible && personal.photoUrl && (
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={58}
               border={`2px solid ${accentColor}`}
             />

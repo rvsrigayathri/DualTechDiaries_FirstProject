@@ -1,4 +1,4 @@
-import { cleanUrl, ProfilePhoto } from './TemplateHelpers'
+import { cleanUrl, ProfilePhoto, getPhotoRowStyle, getPhotoJustify } from './TemplateHelpers'
 
 /**
  * Reusable Resume Header Component.
@@ -14,6 +14,8 @@ export default function TemplateHeader({
   variant = 'centered',
   showPhoto = true,
   photoShape = 'circle',
+  photoAlign = 'auto',
+  photoFocus = 'center',
   accentColor,
   secondaryColor,
   className = ''
@@ -45,12 +47,13 @@ export default function TemplateHeader({
   if (variant === 'split') {
     return (
       <header className={`rt-shared-header header-split ${className}`}>
-        <div className="rt-header-main" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div className="rt-header-main" style={getPhotoRowStyle(photoAlign, 'left', { gap: 14 })}>
           {showPhoto && photoUrl && (
             <ProfilePhoto
               photoUrl={photoUrl}
               fullName={fullName}
               shape={photoShape}
+              focus={photoFocus}
               size={60}
               border={`2px solid ${accentColor || '#2457d6'}`}
             />
@@ -80,12 +83,13 @@ export default function TemplateHeader({
         className={`rt-shared-header header-banner ${className}`}
         style={{ background: `linear-gradient(135deg, ${secondaryColor || accentColor}, ${accentColor})` }}
       >
-        <div className="rt-banner-inner" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="rt-banner-inner" style={getPhotoRowStyle(photoAlign, 'left', { gap: 16 })}>
           {showPhoto && photoUrl ? (
             <ProfilePhoto
               photoUrl={photoUrl}
               fullName={fullName}
               shape={photoShape}
+              focus={photoFocus}
               size={64}
               border="2px solid rgba(255,255,255,0.6)"
             />
@@ -112,11 +116,12 @@ export default function TemplateHeader({
   return (
     <header className={`rt-shared-header header-centered ${className}`}>
       {showPhoto && photoUrl && (
-        <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ marginBottom: 10, display: 'flex', justifyContent: getPhotoJustify(photoAlign, 'center') }}>
           <ProfilePhoto
             photoUrl={photoUrl}
             fullName={fullName}
             shape={photoShape}
+            focus={photoFocus}
             size={64}
             border={`2px solid ${accentColor || '#374151'}`}
           />

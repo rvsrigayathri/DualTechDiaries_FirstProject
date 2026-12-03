@@ -4,7 +4,7 @@
  * avatar centred, sidebar scales with content.
  */
 
-import { ProfilePhoto } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -20,7 +20,7 @@ function ExpEntry({ e }) {
   )
 }
 
-export default function ModernTemplate({ data, accentColor = '#2457d6', fontFamily = 'Inter' }) {
+export default function ModernTemplate({ data, accentColor = '#2457d6', fontFamily = 'Inter', showPhoto, photoShape: propShape, photoAlign, photoFocus }) {
   const { personal, career, education, skills, experience,
     projects, certifications, achievements,
     workshops, leadership, volunteer,
@@ -34,8 +34,10 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
     ...skills.databases, ...skills.tools
   ]
 
-  const isPhotoVisible = settings?.showPhoto !== false
-  const photoShape = settings?.photoShape || 'circle'
+  const isPhotoVisible = showPhoto !== undefined ? showPhoto : settings?.showPhoto !== false
+  const photoShape = propShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   return (
     <div className="rt-modern" style={{ fontFamily: ff }}>
@@ -43,12 +45,13 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
       <div className="rt-modern-sidebar" style={{ background: accentColor }}>
         {/* Avatar */}
         {isPhotoVisible && personal.photoUrl ? (
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+          <div style={{ display: 'flex', justifyContent: getPhotoJustify(align, 'center'), marginBottom: 12 }}>
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               size={72}
               shape={photoShape}
+              focus={focus}
               border="2px solid rgba(255,255,255,0.4)"
             />
           </div>

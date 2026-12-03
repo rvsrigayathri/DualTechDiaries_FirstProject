@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 /**
  * 12. Premium Corporate Template
@@ -11,7 +11,9 @@ export default function PremiumCorporateTemplate({
   secondaryColor = '#4c0519',
   fontFamily = 'Georgia',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -19,6 +21,8 @@ export default function PremiumCorporateTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Inter' ? 'Inter, sans-serif' : 'Georgia, serif'
   const allSkills = [
@@ -35,12 +39,13 @@ export default function PremiumCorporateTemplate({
       {/* Corporate Letterhead Header */}
       <header className="rt-prem-header">
         <div className="rt-prem-top-bar" style={{ background: accentColor }} />
-        <div className="rt-prem-header-content" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+        <div className="rt-prem-header-content" style={getPhotoRowStyle(align, 'left', { gap: 18 })}>
           {isPhotoVisible && personal.photoUrl && (
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={66}
               border={`2.5px solid ${accentColor}`}
             />

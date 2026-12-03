@@ -1,10 +1,10 @@
-import { ProfilePhoto } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
 
 /**
  * ATS-Friendly Template — clean single-column, maximally parseable.
  * Improved: clearer experience layout, no null/empty renders, tighter A4 spacing.
  */
-export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter' }) {
+export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', showPhoto, photoShape: propShape, photoAlign, photoFocus }) {
   const { personal, career, education, skills, experience,
     projects, certifications, achievements, workshops,
     leadership, languages, interests, volunteer, settings } = data
@@ -21,19 +21,22 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter' })
     'Soft Skills': skills.soft
   }
 
-  const isPhotoVisible = settings?.showPhoto === true
-  const photoShape = settings?.photoShape || 'circle'
+  const isPhotoVisible = showPhoto === true || settings?.showPhoto === true
+  const photoShape = propShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   return (
     <div className="rt-ats" style={{ fontFamily: ff }}>
       {/* Header */}
       {isPhotoVisible && personal.photoUrl && (
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
+        <div style={{ display: 'flex', justifyContent: getPhotoJustify(align, 'center'), marginBottom: 10 }}>
           <ProfilePhoto
             photoUrl={personal.photoUrl}
             fullName={personal.fullName}
             size={64}
             shape={photoShape}
+            focus={focus}
             border="2px solid #cbd5e1"
           />
         </div>

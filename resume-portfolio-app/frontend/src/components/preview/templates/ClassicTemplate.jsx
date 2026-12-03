@@ -20,7 +20,7 @@ function ExpEntry({ e, accent }) {
   )
 }
 
-export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFamily = 'Inter' }) {
+export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFamily = 'Inter', showPhoto, photoShape: propShape, photoAlign, photoFocus }) {
   const { personal, career, education, skills, experience,
     projects, certifications, achievements, workshops,
     leadership, languages, interests, volunteer,
@@ -49,20 +49,38 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
 
   const style = { fontFamily: fontFamily === 'Georgia' ? 'Georgia, serif' : fontFamily + ', sans-serif' }
 
-  const isPhotoVisible = settings?.showPhoto !== false
-  const photoShape = settings?.photoShape || 'circle'
+  const isPhotoVisible = showPhoto !== undefined ? showPhoto : settings?.showPhoto !== false
+  const photoShape = propShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
+  const effAlign = (!align || align === 'auto') ? 'right' : align
 
   return (
     <div className="rt-classic" style={style}>
       {/* Header */}
-      <div className="rt-classic-header" style={{ borderBottomColor: accent }}>
+      <div
+        className="rt-classic-header"
+        style={{
+          borderBottomColor: accent,
+          ...(effAlign === 'center' ? { textAlign: 'center' } : {})
+        }}
+      >
         {isPhotoVisible && personal.photoUrl && (
-          <div style={{ float: 'right', marginLeft: 16, marginBottom: 8 }}>
+          <div
+            style={
+              effAlign === 'center'
+                ? { display: 'flex', justifyContent: 'center', marginBottom: 10 }
+                : effAlign === 'left'
+                  ? { float: 'left', marginRight: 16, marginBottom: 8 }
+                  : { float: 'right', marginLeft: 16, marginBottom: 8 }
+            }
+          >
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               size={64}
               shape={photoShape}
+              focus={focus}
               border={`2px solid ${accent}40`}
             />
           </div>

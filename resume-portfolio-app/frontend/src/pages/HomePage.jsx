@@ -125,6 +125,8 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
               onChange={(field, value) => store.updatePersonal(field, value)}
               getError={getError}
               onTouch={touch}
+              photoShape={data.settings?.photoShape || 'circle'}
+              onShapeChange={(shape) => updateSettings('photoShape', shape)}
             />
 
             {/* 2. Career Objective */}

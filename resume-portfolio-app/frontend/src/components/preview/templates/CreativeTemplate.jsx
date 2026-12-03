@@ -3,7 +3,7 @@
  * Improved: clearer experience layout, no null/empty renders, tighter spacing.
  */
 
-import { ProfilePhoto } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -19,7 +19,7 @@ function ExpEntry({ e }) {
   )
 }
 
-export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFamily = 'Inter' }) {
+export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFamily = 'Inter', showPhoto, photoShape: propShape, photoAlign, photoFocus }) {
   const { personal, career, education, skills, experience,
     projects, certifications, achievements, workshops,
     leadership, languages, interests, volunteer, settings } = data
@@ -36,13 +36,15 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
     <div className="rt-creative-sec-h" style={{ color: accentColor }}>{children}</div>
   )
 
-  const isPhotoVisible = settings?.showPhoto !== false
-  const photoShape = settings?.photoShape || 'circle'
+  const isPhotoVisible = showPhoto !== undefined ? showPhoto : settings?.showPhoto !== false
+  const photoShape = propShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   return (
     <div className="rt-creative" style={{ fontFamily: ff }}>
       {/* Header */}
-      <div className="rt-creative-header" style={{ background: accentColor }}>
+      <div className="rt-creative-header" style={{ background: accentColor, ...getPhotoRowStyle(align, 'left', { gap: 16 }) }}>
         {isPhotoVisible && personal.photoUrl ? (
           <div style={{ flexShrink: 0 }}>
             <ProfilePhoto
@@ -50,6 +52,7 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
               fullName={personal.fullName}
               size={68}
               shape={photoShape}
+              focus={focus}
               border="2px solid rgba(255,255,255,0.4)"
             />
           </div>

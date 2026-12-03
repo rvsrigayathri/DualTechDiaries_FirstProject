@@ -164,10 +164,42 @@ export function SkillBadgeGroup({ label, skills = [], variant = 'chip', accentCo
   )
 }
 
+const FOCUS_POSITIONS = {
+  top: 'center 15%',
+  center: 'center center',
+  bottom: 'center 85%',
+  left: '15% center',
+  right: '85% center'
+}
+
+/**
+ * Resolves header flex layout for templates placing photo beside title/info.
+ */
+export function getPhotoRowStyle(photoAlign = 'auto', defaultPos = 'left', extra = {}) {
+  const effective = !photoAlign || photoAlign === 'auto' ? defaultPos : photoAlign
+  if (effective === 'center') {
+    return { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', ...extra }
+  }
+  if (effective === 'right') {
+    return { display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', ...extra }
+  }
+  return { display: 'flex', flexDirection: 'row', alignItems: 'center', ...extra }
+}
+
+/**
+ * Resolves flex justifyContent for standalone photo blocks (e.g. centered headers, sidebars).
+ */
+export function getPhotoJustify(photoAlign = 'auto', defaultAlign = 'center') {
+  const effective = !photoAlign || photoAlign === 'auto' ? defaultAlign : photoAlign
+  if (effective === 'left') return 'flex-start'
+  if (effective === 'right') return 'flex-end'
+  return 'center'
+}
+
 /**
  * Reusable, responsive Profile Photo component.
  * Features:
- * - Preserves aspect ratio with object-fit: cover and center alignment
+ * - Preserves aspect ratio with object-fit: cover and customizable focal alignment
  * - Supports circular ('circle'), rounded rectangle ('rounded'), and square ('square') shapes
  * - Synchronous eager decoding for flawless PDF print cloning
  * - Customizable size, borders, and shadows
@@ -177,6 +209,7 @@ export function ProfilePhoto({
   fullName = 'Profile Photo',
   size = 64,
   shape = 'circle',
+  focus = 'center',
   className = '',
   border = '2px solid rgba(255,255,255,0.4)',
   style = {}
@@ -186,6 +219,8 @@ export function ProfilePhoto({
   const borderRadius =
     shape === 'square' ? '2px' :
     shape === 'rounded' ? '8px' : '50%'
+
+  const objectPosition = FOCUS_POSITIONS[focus] || 'center center'
 
   return (
     <div
@@ -214,7 +249,7 @@ export function ProfilePhoto({
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition,
           display: 'block'
         }}
       />

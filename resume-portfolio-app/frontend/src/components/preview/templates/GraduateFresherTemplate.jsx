@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
 
 /**
  * 7. Graduate Fresher Template
@@ -11,7 +11,9 @@ export default function GraduateFresherTemplate({
   secondaryColor = '#1d4ed8',
   fontFamily = 'Inter',
   showPhoto,
-  photoShape
+  photoShape,
+  photoAlign,
+  photoFocus
 }) {
   const { personal, career, education, skills, experience, projects, certifications, achievements, workshops, leadership, languages, interests, volunteer, settings } = data
   const hidden = settings?.hiddenSections || []
@@ -19,6 +21,8 @@ export default function GraduateFresherTemplate({
 
   const isPhotoVisible = showPhoto !== undefined ? showPhoto : (settings?.showPhoto !== false)
   const shape = photoShape || settings?.photoShape || 'circle'
+  const align = photoAlign || settings?.photoAlign || 'auto'
+  const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
   const allSkills = [
@@ -34,11 +38,12 @@ export default function GraduateFresherTemplate({
       {/* Header */}
       <div className="rt-fresher-header">
         {isPhotoVisible && personal.photoUrl && (
-          <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ marginBottom: 10, display: 'flex', justifyContent: getPhotoJustify(align, 'center') }}>
             <ProfilePhoto
               photoUrl={personal.photoUrl}
               fullName={personal.fullName}
               shape={shape}
+              focus={focus}
               size={64}
               border={`2px solid ${accentColor}`}
             />

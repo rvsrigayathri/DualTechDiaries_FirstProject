@@ -46,6 +46,8 @@ function defaultState() {
       sidebarPosition: 'left',
       showPhoto: true,
       photoShape: 'circle',
+      photoAlign: 'auto',
+      photoFocus: 'center',
       hiddenSections: []
     }
   }
