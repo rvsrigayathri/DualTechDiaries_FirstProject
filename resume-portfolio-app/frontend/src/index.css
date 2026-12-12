@@ -1361,6 +1361,64 @@ a { color: var(--blue); text-decoration: none; }
   min-height: 1050px;
   width: 760px !important;
 }
+/* Show ONLY template structure and section topic titles (no body/dummy text) */
+.tmpl-outline-mode section > :not(:first-child),
+.tmpl-outline-mode .rt-ats-pro-sec > :not(:first-child),
+.tmpl-outline-mode .rt-m-exec-side-sec > :not(:first-child),
+.tmpl-outline-mode .rt-mkt-split-col > :not(:first-child) {
+  display: none !important;
+}
+.tmpl-outline-mode section,
+.tmpl-outline-mode .rt-ats-pro-sec,
+.tmpl-outline-mode .rt-m-exec-side-sec,
+.tmpl-outline-mode .rt-mkt-split-col {
+  margin-bottom: 24px !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+}
+.tmpl-outline-mode .rt-m-exec-side-sec {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  margin-bottom: 20px !important;
+}
+.tmpl-outline-mode .rt-dev-role,
+.tmpl-outline-mode .rt-da-role,
+.tmpl-outline-mode .rt-eng-role,
+.tmpl-outline-mode .rt-mkt-role,
+.tmpl-outline-mode .rt-m-exec-side-role,
+.tmpl-outline-mode .rt-c-des-role,
+.tmpl-outline-mode .rt-fresher-role,
+.tmpl-outline-mode .rt-sr-exec-role,
+.tmpl-outline-mode .rt-prem-role,
+.tmpl-outline-mode .rt-acad-role,
+.tmpl-outline-mode .rt-min-role,
+.tmpl-outline-mode .rt-ats-pro-role,
+.tmpl-outline-mode .rt-dev-header-right,
+.tmpl-outline-mode .rt-da-header-right,
+.tmpl-outline-mode .rt-eng-contact-block,
+.tmpl-outline-mode .rt-mkt-banner-right,
+.tmpl-outline-mode .rt-c-des-contact-bar,
+.tmpl-outline-mode .rt-fresher-contact,
+.tmpl-outline-mode .rt-sr-exec-contact,
+.tmpl-outline-mode .rt-prem-contact,
+.tmpl-outline-mode .rt-acad-contact,
+.tmpl-outline-mode .rt-min-contact,
+.tmpl-outline-mode .rt-ats-pro-contact {
+  display: none !important;
+}
+.tmpl-outline-mode .rt-m-exec-side-name,
+.tmpl-outline-mode .rt-c-des-name,
+.tmpl-outline-mode .rt-dev-name,
+.tmpl-outline-mode .rt-da-name,
+.tmpl-outline-mode .rt-eng-name,
+.tmpl-outline-mode .rt-mkt-name,
+.tmpl-outline-mode .rt-fresher-name,
+.tmpl-outline-mode .rt-sr-exec-name,
+.tmpl-outline-mode .rt-prem-name,
+.tmpl-outline-mode .rt-acad-name,
+.tmpl-outline-mode .rt-min-name,
+.tmpl-outline-mode .rt-ats-pro-name {
+  min-height: 22px;
+}
 .gallery-thumb-badges-top {
   position: absolute;
   top: 8px;

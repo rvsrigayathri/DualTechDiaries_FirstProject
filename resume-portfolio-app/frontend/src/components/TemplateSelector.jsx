@@ -145,9 +145,9 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
                 type="button"
                 className={`gallery-demo-pill ${!useUserDataInDemo ? 'active' : ''}`}
                 onClick={() => setUseUserDataInDemo(false)}
-                title="Show complete realistic sample resume demos"
+                title="Show template layout with topic headings only"
               >
-                📄 Sample Demo
+                📄 Section Outline
               </button>
               <button
                 type="button"
@@ -155,7 +155,7 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
                 onClick={() => setUseUserDataInDemo(true)}
                 title="Preview templates using your filled-in info"
               >
-                👤 My Info + Demo
+                👤 My Info
               </button>
             </div>
           </div>
@@ -335,7 +335,7 @@ const LiveTemplateThumbnail = memo(function LiveTemplateThumbnail({
           transform: `scale(${scale})`
         }}
       >
-        <div className="resume-page font-medium spacing-normal tmpl-demo-page">
+        <div className={`resume-page font-medium spacing-normal tmpl-demo-page${!useUserData ? ' tmpl-outline-mode' : ''}`}>
           <TemplateComponent
             data={demoData}
             accentColor={templateMeta.accentDefault}

@@ -65,7 +65,7 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
               className={`gallery-demo-pill ${previewMode === 'demo' ? 'active' : ''}`}
               onClick={() => setPreviewMode('demo')}
             >
-              📄 Sample Demo
+              📄 Section Outline
             </button>
             <button
               type="button"
@@ -80,7 +80,7 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
         {/* Modal Resume Preview Scroll Area */}
         <div className="template-modal-body">
           <div className="template-modal-page-wrapper">
-            <div className={`resume-page font-${settings.fontSize || 'medium'} spacing-${settings.sectionSpacing || 'normal'}`}>
+            <div className={`resume-page font-${settings.fontSize || 'medium'} spacing-${settings.sectionSpacing || 'normal'}${previewMode === 'demo' ? ' tmpl-outline-mode' : ''}`}>
               <TemplateComponent
                 data={activeData}
                 accentColor={previewMode === 'demo' ? template.accentDefault : (settings.accentColor || template.accentDefault)}

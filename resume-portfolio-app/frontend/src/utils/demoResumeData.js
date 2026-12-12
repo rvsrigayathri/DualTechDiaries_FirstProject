@@ -233,12 +233,61 @@ function hasValidEntries(arr = [], key) {
 }
 
 /**
- * Returns a complete, visually realistic resume payload for template thumbnails and previews.
- * When `useUserData` is true, merges non-empty user fields while filling missing sections with demo content.
+ * Returns a clean structural outline payload (topic titles only, no dummy body text)
+ * when `useUserData` is false, or the user's real data when `useUserData` is true.
  */
 export function getDemoResumeData(templateMeta = {}, userResumeData = null, useUserData = false) {
   const cat = templateMeta?.category || 'ats'
   const preset = ROLE_PRESETS[cat] || ROLE_PRESETS.ats
+
+  if (!useUserData) {
+    return {
+      personal: {
+        fullName: '\u00A0',
+        email: '',
+        phone: '',
+        countryCode: '',
+        location: '',
+        photoUrl: DEMO_AVATAR_SVG,
+        linkedin: '',
+        github: '',
+        portfolio: ''
+      },
+      career: {
+        category: cat === 'academic' ? 'fresher' : 'experienced',
+        desiredRole: '',
+        objective: '\u00A0',
+        summary: '\u00A0'
+      },
+      education: [{ id: 'out-edu', degree: '\u00A0', institution: '\u00A0' }],
+      skills: {
+        languages: ['\u00A0'],
+        frontend: ['\u00A0'],
+        backend: ['\u00A0'],
+        databases: ['\u00A0'],
+        tools: ['\u00A0'],
+        soft: ['\u00A0']
+      },
+      experience: [{ id: 'out-exp', company: '\u00A0', role: '\u00A0' }],
+      projects: [{ id: 'out-proj', title: '\u00A0' }],
+      certifications: [{ id: 'out-cert', name: '\u00A0' }],
+      achievements: [{ id: 'out-ach', title: '\u00A0' }],
+      workshops: [{ id: 'out-work', name: '\u00A0' }],
+      leadership: [{ id: 'out-lead', role: '\u00A0' }],
+      languages: [{ id: 'out-lang', language: '\u00A0' }],
+      interests: ['\u00A0'],
+      volunteer: [{ id: 'out-vol', role: '\u00A0' }],
+      settings: {
+        ...(userResumeData?.settings || {}),
+        template: templateMeta?.id || 'ats_professional',
+        showPhoto: templateMeta?.isAts ? false : (userResumeData?.settings?.showPhoto ?? true),
+        photoShape: userResumeData?.settings?.photoShape || 'circle',
+        photoAlign: userResumeData?.settings?.photoAlign || 'auto',
+        photoFocus: userResumeData?.settings?.photoFocus || 'center',
+        hiddenSections: []
+      }
+    }
+  }
 
   const baseDemo = {
     personal: {
