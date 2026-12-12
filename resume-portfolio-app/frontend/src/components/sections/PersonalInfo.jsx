@@ -113,7 +113,7 @@ export default function PersonalInfo({
             value={personal.fullName}
             onChange={e => onChange('fullName', e.target.value)}
             onBlur={() => onTouch('fullName')}
-            placeholder="e.g. Priya Sharma"
+            placeholder="e.g. Sri"
             className={getError('fullName') ? 'error' : ''}
           />
           {getError('fullName') && <div className="field-error">⚠ {getError('fullName')}</div>}
@@ -127,7 +127,7 @@ export default function PersonalInfo({
             value={personal.email}
             onChange={e => onChange('email', e.target.value)}
             onBlur={() => onTouch('email')}
-            placeholder="priya@example.com"
+            placeholder="sri@example.com"
             className={getError('email') ? 'error' : ''}
           />
           {getError('email') && <div className="field-error">⚠ {getError('email')}</div>}
@@ -180,7 +180,7 @@ export default function PersonalInfo({
               type="url"
               value={personal.linkedin}
               onChange={e => onChange('linkedin', e.target.value)}
-              placeholder="linkedin.com/in/priya"
+              placeholder="linkedin.com/in/sri"
             />
           </div>
           <div className="field">
@@ -189,7 +189,7 @@ export default function PersonalInfo({
               type="url"
               value={personal.github}
               onChange={e => onChange('github', e.target.value)}
-              placeholder="github.com/priya"
+              placeholder="github.com/sri"
             />
           </div>
         </div>
@@ -200,7 +200,7 @@ export default function PersonalInfo({
             type="url"
             value={personal.portfolio}
             onChange={e => onChange('portfolio', e.target.value)}
-            placeholder="https://priya.dev"
+            placeholder="https://sri.dev"
           />
         </div>
 
