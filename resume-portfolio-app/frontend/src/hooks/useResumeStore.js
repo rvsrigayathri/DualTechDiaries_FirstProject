@@ -187,7 +187,7 @@ export function useResumeStore() {
   const addInterest = (val) => {
     const v = val.trim()
     if (!v) return
-    setData(d => ({ ...d, interests: [...d.interests, v] }))
+    setData(d => (d.interests.includes(v) ? d : { ...d, interests: [...d.interests, v] }))
   }
   const removeInterest = (index) =>
     setData(d => ({ ...d, interests: d.interests.filter((_, i) => i !== index) }))
