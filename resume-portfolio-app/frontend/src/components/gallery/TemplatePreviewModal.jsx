@@ -1,14 +1,26 @@
+import { useState, useMemo } from 'react'
 import { TEMPLATE_MAP } from '../../registry/templateRegistry'
+import { getDemoResumeData } from '../../utils/demoResumeData'
 
 /**
- * Modal dialog for inspecting any template rendered with the user's real resume data
- * before switching the active template.
+ * Modal dialog for inspecting any template rendered as a full-size demo
+ * or with the user's own resume data before applying.
  */
 export default function TemplatePreviewModal({ template, resumeData, isOpen, onClose, onSelect }) {
+  const [previewMode, setPreviewMode] = useState('demo') // 'demo' | 'yours'
+
+  const settings = resumeData?.settings || {}
+  const activeData = useMemo(() => {
+    if (!template) return resumeData
+    if (previewMode === 'yours') {
+      return getDemoResumeData(template, resumeData, true)
+    }
+    return getDemoResumeData(template, resumeData, false)
+  }, [template, resumeData, previewMode])
+
   if (!isOpen || !template) return null
 
   const TemplateComponent = TEMPLATE_MAP[template.id] || TEMPLATE_MAP['ats_professional']
-  const settings = resumeData?.settings || {}
 
   const handleApply = () => {
     onSelect(template.id)
@@ -44,12 +56,25 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
           </div>
         </div>
 
-        {/* Modal Meta Bar */}
+        {/* Modal Meta Bar with Demo vs My Data Toggle */}
         <div className="template-modal-meta">
           <span><strong>Best For:</strong> {template.bestFor || 'All professions'}</span>
-          <span style={{ marginLeft: 'auto', color: 'var(--muted)', fontSize: 11.5 }}>
-            Rendered with your live resume data
-          </span>
+          <div className="gallery-demo-toggle" style={{ marginLeft: 'auto' }}>
+            <button
+              type="button"
+              className={`gallery-demo-pill ${previewMode === 'demo' ? 'active' : ''}`}
+              onClick={() => setPreviewMode('demo')}
+            >
+              📄 Sample Demo
+            </button>
+            <button
+              type="button"
+              className={`gallery-demo-pill ${previewMode === 'yours' ? 'active' : ''}`}
+              onClick={() => setPreviewMode('yours')}
+            >
+              👤 With My Info
+            </button>
+          </div>
         </div>
 
         {/* Modal Resume Preview Scroll Area */}
@@ -57,13 +82,17 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
           <div className="template-modal-page-wrapper">
             <div className={`resume-page font-${settings.fontSize || 'medium'} spacing-${settings.sectionSpacing || 'normal'}`}>
               <TemplateComponent
-                data={resumeData}
-                accentColor={settings.accentColor || template.accentDefault}
-                secondaryColor={settings.secondaryColor || template.secondaryDefault}
-                fontFamily={settings.fontFamily || template.fontDefault}
+                data={activeData}
+                accentColor={previewMode === 'demo' ? template.accentDefault : (settings.accentColor || template.accentDefault)}
+                secondaryColor={previewMode === 'demo' ? template.secondaryDefault : (settings.secondaryColor || template.secondaryDefault)}
+                fontFamily={previewMode === 'demo' ? template.fontDefault : (settings.fontFamily || template.fontDefault)}
                 fontSize={settings.fontSize || 'medium'}
                 sectionSpacing={settings.sectionSpacing || 'normal'}
                 sidebarPosition={settings.sidebarPosition || 'left'}
+                showPhoto={previewMode === 'demo' ? !template.isAts : (settings.showPhoto !== false)}
+                photoShape={settings.photoShape || 'circle'}
+                photoAlign={settings.photoAlign || 'auto'}
+                photoFocus={settings.photoFocus || 'center'}
               />
             </div>
           </div>

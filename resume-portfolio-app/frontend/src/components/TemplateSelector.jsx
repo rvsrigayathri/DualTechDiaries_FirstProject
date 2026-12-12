@@ -1,13 +1,15 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect, memo } from 'react'
 import SectionHeader from './ui/SectionHeader'
-import { TEMPLATES, TEMPLATE_CATEGORIES } from '../registry/templateRegistry'
+import { TEMPLATES, TEMPLATE_CATEGORIES, TEMPLATE_MAP } from '../registry/templateRegistry'
 import { recommendTemplates } from '../utils/templateRecommender'
+import { getDemoResumeData } from '../utils/demoResumeData'
 import TemplatePreviewModal from './gallery/TemplatePreviewModal'
 
 export default function TemplateSelector({ settings, onUpdateSettings, resumeData }) {
   const selected = settings?.template || 'ats_professional'
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [useUserDataInDemo, setUseUserDataInDemo] = useState(false)
   const [modalTemplate, setModalTemplate] = useState(null)
 
   // Compute smart recommendations based on real user resume data
@@ -24,14 +26,12 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
   // Filter templates
   const filteredTemplates = useMemo(() => {
     return TEMPLATES.filter(t => {
-      // Category filter
       const matchesCat =
         activeCategory === 'all' ||
         t.category === activeCategory ||
         (activeCategory === 'ats' && t.isAts) ||
         (activeCategory === 'corporate' && (t.category === 'corporate' || t.category === 'executive'))
 
-      // Search filter
       const q = searchQuery.toLowerCase().trim()
       const matchesSearch =
         !q ||
@@ -46,7 +46,6 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
 
   const handleSelect = (templateId) => {
     onUpdateSettings('template', templateId)
-    // On mobile, scroll to preview tab
     const previewEl = document.getElementById('section-preview')
     if (previewEl && window.innerWidth <= 1100) {
       previewEl.scrollIntoView({ behavior: 'smooth' })
@@ -58,7 +57,7 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
       <SectionHeader
         step="7"
         title="Resume Templates Collection"
-        subtitle="12 professional templates tailored for every career path with smart layout recommendations"
+        subtitle="Explore realistic live resume demos for every template to pick the best design"
       />
 
       <div className="card-body">
@@ -105,7 +104,7 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
                       <button
                         type="button"
                         className="btn btn-ghost btn-xs"
-                        title="Preview with your resume data"
+                        title="Open full-size template preview"
                         onClick={(e) => { e.stopPropagation(); setModalTemplate(tmpl) }}
                       >
                         👁️ Preview
@@ -118,26 +117,47 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
           </div>
         )}
 
-        {/* ── Search & Category Filter Bar ── */}
+        {/* ── Search, Category & Demo Data Toggle Bar ── */}
         <div className="gallery-toolbar">
-          <div className="gallery-search">
-            <span className="search-icon">🔍</span>
-            <input
-              type="text"
-              placeholder="Search by role, style, keywords (e.g. Developer, ATS, Executive)..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="gallery-search-input"
-            />
-            {searchQuery && (
+          <div className="gallery-toolbar-top">
+            <div className="gallery-search">
+              <span className="search-icon">🔍</span>
+              <input
+                type="text"
+                placeholder="Search by role, style, keywords (e.g. Developer, ATS, Executive)..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="gallery-search-input"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="search-clear"
+                  onClick={() => setSearchQuery('')}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            <div className="gallery-demo-toggle" role="group" aria-label="Template preview data mode">
               <button
                 type="button"
-                className="search-clear"
-                onClick={() => setSearchQuery('')}
+                className={`gallery-demo-pill ${!useUserDataInDemo ? 'active' : ''}`}
+                onClick={() => setUseUserDataInDemo(false)}
+                title="Show complete realistic sample resume demos"
               >
-                ✕
+                📄 Sample Demo
               </button>
-            )}
+              <button
+                type="button"
+                className={`gallery-demo-pill ${useUserDataInDemo ? 'active' : ''}`}
+                onClick={() => setUseUserDataInDemo(true)}
+                title="Preview templates using your filled-in info"
+              >
+                👤 My Info + Demo
+              </button>
+            </div>
           </div>
 
           <div className="gallery-category-chips">
@@ -154,7 +174,7 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
           </div>
         </div>
 
-        {/* ── Template Cards Grid ── */}
+        {/* ── Template Cards Grid with Live Scaled Resume Previews ── */}
         <div className="gallery-grid">
           {filteredTemplates.map(t => {
             const isSelected = selected === t.id
@@ -166,20 +186,37 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
                 className={`gallery-card ${isSelected ? 'selected' : ''}`}
                 onClick={() => handleSelect(t.id)}
               >
-                {/* Visual Thumbnail */}
+                {/* Realistic Live Scaled Resume Preview */}
                 <div className="gallery-thumb-wrap">
-                  <TemplateThumbnail templateId={t.id} />
-                  {recInfo && (
-                    <span className="gallery-thumb-rec-tag">★ {recInfo.matchPercent}% Match</span>
-                  )}
-                  {t.isAts && (
-                    <span className="gallery-thumb-ats-tag">ATS Safe</span>
-                  )}
+                  <LiveTemplateThumbnail
+                    templateMeta={t}
+                    userResumeData={resumeData}
+                    useUserData={useUserDataInDemo}
+                  />
+
+                  <div className="gallery-thumb-badges-top">
+                    {recInfo ? (
+                      <span className="gallery-thumb-rec-tag">★ {recInfo.matchPercent}% Match</span>
+                    ) : <span />}
+                    {t.isAts && (
+                      <span className="gallery-thumb-ats-tag">ATS Safe</span>
+                    )}
+                  </div>
+
                   {isSelected && (
-                    <div className="gallery-thumb-selected-overlay">
-                      <span className="sel-check">✓ Active Template</span>
+                    <div className="gallery-thumb-selected-badge">
+                      ✓ Active Template
                     </div>
                   )}
+
+                  <button
+                    type="button"
+                    className="gallery-thumb-zoom-btn"
+                    title="Inspect full-size resume demo"
+                    onClick={(e) => { e.stopPropagation(); setModalTemplate(t) }}
+                  >
+                    🔍 Full Preview
+                  </button>
                 </div>
 
                 {/* Card Info */}
@@ -207,7 +244,7 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      title="Preview this template with your real data"
+                      title="Open full-size template preview"
                       onClick={(e) => { e.stopPropagation(); setModalTemplate(t) }}
                     >
                       👁️ Preview
@@ -248,198 +285,72 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
 }
 
 /**
- * High-fidelity visual SVG/CSS mini thumbnail representation for each template.
+ * Renders the actual resume template component at A4 width (760px) and scales it
+ * proportionally to fit the card container on both desktop and mobile screens.
  */
-function TemplateThumbnail({ templateId }) {
-  switch (templateId) {
-    case 'ats_professional':
-      return (
-        <div className="tmpl-mini-ats">
-          <div className="mini-line w-60 center bg-dark" />
-          <div className="mini-line w-40 center bg-muted" />
-          <div className="mini-rule" />
-          <div className="mini-line w-80 bg-sub" />
-          <div className="mini-line w-90" />
-          <div className="mini-rule" />
-          <div className="mini-line w-50 bg-sub" />
-          <div className="mini-line w-75" />
+const A4_PREVIEW_WIDTH = 760
+
+const LiveTemplateThumbnail = memo(function LiveTemplateThumbnail({
+  templateMeta,
+  userResumeData,
+  useUserData
+}) {
+  const containerRef = useRef(null)
+  const [scale, setScale] = useState(0.36)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    const updateScale = () => {
+      const w = el.clientWidth
+      if (w > 0) {
+        setScale(w / A4_PREVIEW_WIDTH)
+      }
+    }
+
+    updateScale()
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateScale)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
+    window.addEventListener('resize', updateScale)
+    return () => window.removeEventListener('resize', updateScale)
+  }, [])
+
+  const TemplateComponent = TEMPLATE_MAP[templateMeta.id] || TEMPLATE_MAP['ats_professional']
+  const demoData = useMemo(
+    () => getDemoResumeData(templateMeta, userResumeData, useUserData),
+    [templateMeta, userResumeData, useUserData]
+  )
+
+  return (
+    <div ref={containerRef} className="tmpl-live-thumb-stage" aria-hidden="true">
+      <div
+        className="tmpl-live-thumb-scaler"
+        style={{
+          width: A4_PREVIEW_WIDTH,
+          transform: `scale(${scale})`
+        }}
+      >
+        <div className="resume-page font-medium spacing-normal tmpl-demo-page">
+          <TemplateComponent
+            data={demoData}
+            accentColor={templateMeta.accentDefault}
+            secondaryColor={templateMeta.secondaryDefault}
+            fontFamily={templateMeta.fontDefault}
+            fontSize="medium"
+            sectionSpacing="normal"
+            sidebarPosition="left"
+            showPhoto={!templateMeta.isAts}
+            photoShape="circle"
+            photoAlign="auto"
+            photoFocus="center"
+          />
         </div>
-      )
-    case 'modern_executive':
-      return (
-        <div className="tmpl-mini-split">
-          <div className="mini-side bg-navy">
-            <div className="mini-circle" />
-            <div className="mini-sline w-70" />
-            <div className="mini-sline w-50" />
-            <div className="mini-sline w-80" />
-          </div>
-          <div className="mini-body">
-            <div className="mini-line w-80 bg-blue" />
-            <div className="mini-line w-90" />
-            <div className="mini-line w-70" />
-            <div style={{ height: 4 }} />
-            <div className="mini-line w-80 bg-blue" />
-            <div className="mini-line w-60" />
-          </div>
-        </div>
-      )
-    case 'creative_designer':
-      return (
-        <div className="tmpl-mini-creative">
-          <div className="mini-banner bg-pink">
-            <div className="mini-circle white" />
-            <div className="mini-sline w-60" />
-          </div>
-          <div className="mini-grid-2">
-            <div className="mini-col">
-              <div className="mini-line w-90 bg-pink-light" />
-              <div className="mini-line w-80" />
-              <div className="mini-line w-70" />
-            </div>
-            <div className="mini-col">
-              <div className="mini-line w-80 bg-pink-light" />
-              <div className="mini-line w-60" />
-            </div>
-          </div>
-        </div>
-      )
-    case 'software_developer':
-      return (
-        <div className="tmpl-mini-dev">
-          <div className="mini-top-border bg-blue" />
-          <div className="mini-p-pad">
-            <div className="mini-line w-50 bg-blue" />
-            <div className="mini-chips-row">
-              <span className="mini-chip" /><span className="mini-chip" /><span className="mini-chip" />
-            </div>
-            <div className="mini-card-box">
-              <div className="mini-line w-70" />
-              <div className="mini-line w-90 bg-muted" />
-            </div>
-            <div className="mini-card-box">
-              <div className="mini-line w-60" />
-            </div>
-          </div>
-        </div>
-      )
-    case 'data_analyst':
-      return (
-        <div className="tmpl-mini-data">
-          <div className="mini-p-pad">
-            <div className="mini-line w-60 bg-teal" />
-            <div className="mini-rule bg-teal" />
-            <div className="mini-metric-grid">
-              <div className="mini-metric-cell" />
-              <div className="mini-metric-cell" />
-            </div>
-            <div className="mini-line w-85" />
-            <div className="mini-line w-70" />
-          </div>
-        </div>
-      )
-    case 'academic_cv':
-      return (
-        <div className="tmpl-mini-academic">
-          <div className="mini-line w-50 center bg-dark" />
-          <div className="mini-line w-30 center bg-muted" />
-          <div className="mini-rule double" />
-          <div className="mini-line w-40 bg-dark" />
-          <div className="mini-line w-90" />
-          <div className="mini-line w-80" />
-          <div className="mini-line w-40 bg-dark" style={{ marginTop: 4 }} />
-          <div className="mini-line w-85" />
-        </div>
-      )
-    case 'graduate_fresher':
-      return (
-        <div className="tmpl-mini-fresher">
-          <div className="mini-bar bg-sky" />
-          <div className="mini-p-pad">
-            <div className="mini-line w-60 bg-sky" />
-            <div className="mini-line w-40 bg-muted" />
-            <div className="mini-line w-80 bg-sub" style={{ marginTop: 4 }} />
-            <div className="mini-line w-90" />
-            <div className="mini-chips-row">
-              <span className="mini-chip" /><span className="mini-chip" />
-            </div>
-          </div>
-        </div>
-      )
-    case 'senior_executive':
-      return (
-        <div className="tmpl-mini-exec">
-          <div className="mini-line w-70 center bg-indigo" />
-          <div className="mini-line w-40 center bg-muted" />
-          <div className="mini-rule bg-indigo" />
-          <div className="mini-p-pad">
-            <div className="mini-line w-90" />
-            <div className="mini-line w-80" />
-            <div className="mini-metric-grid" style={{ marginTop: 4 }}>
-              <div className="mini-metric-cell" />
-              <div className="mini-metric-cell" />
-            </div>
-          </div>
-        </div>
-      )
-    case 'marketing_professional':
-      return (
-        <div className="tmpl-mini-mkt">
-          <div className="mini-banner bg-orange">
-            <div className="mini-sline w-50" />
-            <div className="mini-sline w-30" />
-          </div>
-          <div className="mini-p-pad">
-            <div className="mini-line w-70 bg-orange" />
-            <div className="mini-line w-90" />
-            <div className="mini-chips-row">
-              <span className="mini-chip" /><span className="mini-chip" /><span className="mini-chip" />
-            </div>
-          </div>
-        </div>
-      )
-    case 'engineering_professional':
-      return (
-        <div className="tmpl-mini-eng">
-          <div className="mini-left-bar bg-sky" />
-          <div className="mini-p-pad" style={{ marginLeft: 6 }}>
-            <div className="mini-line w-60 bg-sky" />
-            <div className="mini-line w-40" />
-            <div className="mini-line w-80" style={{ marginTop: 4 }} />
-            <div className="mini-line w-90" />
-          </div>
-        </div>
-      )
-    case 'minimalist':
-      return (
-        <div className="tmpl-mini-minimal">
-          <div className="mini-p-pad">
-            <div className="mini-line w-40 bg-dark" />
-            <div className="mini-line w-30 bg-muted" />
-            <div style={{ height: 6 }} />
-            <div className="mini-row-split">
-              <div className="mini-side-col w-25 bg-muted" />
-              <div className="mini-main-col w-70">
-                <div className="mini-line w-90" />
-                <div className="mini-line w-75" />
-              </div>
-            </div>
-          </div>
-        </div>
-      )
-    case 'premium_corporate':
-    default:
-      return (
-        <div className="tmpl-mini-corp">
-          <div className="mini-top-bar bg-rose" />
-          <div className="mini-p-pad">
-            <div className="mini-line w-60 center bg-dark" />
-            <div className="mini-line w-40 center bg-muted" />
-            <div className="mini-rule bg-rose" />
-            <div className="mini-line w-80" />
-            <div className="mini-line w-90" />
-          </div>
-        </div>
-      )
-  }
-}
+      </div>
+    </div>
+  )
+})
