@@ -41,7 +41,7 @@ export default function AcademicCvTemplate({
             />
           </div>
         )}
-        <h1 className="rt-acad-name">{personal.fullName || 'Curriculum Vitae'}</h1>
+        {personal.fullName && <h1 className="rt-acad-name">{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-acad-role">{career.desiredRole}</div>}
         <div className="rt-acad-contact">
           {[

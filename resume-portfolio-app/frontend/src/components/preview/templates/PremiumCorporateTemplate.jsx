@@ -51,7 +51,7 @@ export default function PremiumCorporateTemplate({
             />
           )}
           <div style={{ flex: 1 }}>
-            <h1 className="rt-prem-name" style={{ color: secondaryColor }}>{personal.fullName || 'Corporate Executive'}</h1>
+            {personal.fullName && <h1 className="rt-prem-name" style={{ color: secondaryColor }}>{personal.fullName}</h1>}
             {career.desiredRole && <div className="rt-prem-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
             <div className="rt-prem-contact">
               {[

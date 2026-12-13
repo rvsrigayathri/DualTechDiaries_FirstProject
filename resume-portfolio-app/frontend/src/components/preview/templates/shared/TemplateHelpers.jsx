@@ -66,9 +66,11 @@ export function ExpItem({ role, company, location, startDate, endDate, current, 
   const dates = formatDateRange(startDate, endDate, current)
   return (
     <div className="rt-exp-entry">
-      <div className="rt-exp-title" style={accentColor ? { color: accentColor } : undefined}>
-        {role || (type && type.charAt(0).toUpperCase() + type.slice(1)) || 'Role'}
-      </div>
+      {role && (
+        <div className="rt-exp-title" style={accentColor ? { color: accentColor } : undefined}>
+          {role}
+        </div>
+      )}
       {orgLine && <div className="rt-exp-org">{orgLine}</div>}
       {dates && <div className="rt-exp-date">{dates}</div>}
       {description && <FormattedText content={description} className="rt-exp-desc" />}

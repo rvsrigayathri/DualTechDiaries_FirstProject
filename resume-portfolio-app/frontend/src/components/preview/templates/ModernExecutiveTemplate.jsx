@@ -53,7 +53,7 @@ export default function ModernExecutiveTemplate({
         ) : null}
 
         <div className="rt-m-exec-side-head">
-          <h1 className="rt-m-exec-side-name">{personal.fullName || 'Your Name'}</h1>
+          {personal.fullName && <h1 className="rt-m-exec-side-name">{personal.fullName}</h1>}
           {career.desiredRole && <div className="rt-m-exec-side-role" style={{ color: '#93c5fd' }}>{career.desiredRole}</div>}
         </div>
 

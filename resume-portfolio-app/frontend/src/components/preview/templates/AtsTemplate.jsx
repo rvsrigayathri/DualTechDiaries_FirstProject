@@ -41,7 +41,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
           />
         </div>
       )}
-      <div className="rt-ats-name">{personal.fullName || 'Your Name'}</div>
+      {personal.fullName && <div className="rt-ats-name">{personal.fullName}</div>}
       {career.desiredRole && <div className="rt-ats-role">{career.desiredRole}</div>}
       <div className="rt-ats-contact">
         {[

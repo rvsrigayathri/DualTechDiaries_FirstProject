@@ -47,7 +47,7 @@ export default function SeniorExecutiveTemplate({
             />
           </div>
         )}
-        <h1 className="rt-sr-exec-name">{personal.fullName || 'Executive Candidate'}</h1>
+        {personal.fullName && <h1 className="rt-sr-exec-name">{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-sr-exec-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
         <div className="rt-sr-exec-contact">
           {[

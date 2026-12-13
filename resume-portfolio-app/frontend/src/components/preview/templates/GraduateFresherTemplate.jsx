@@ -49,7 +49,7 @@ export default function GraduateFresherTemplate({
             />
           </div>
         )}
-        <h1 className="rt-fresher-name" style={{ color: secondaryColor }}>{personal.fullName || 'Graduate Name'}</h1>
+        {personal.fullName && <h1 className="rt-fresher-name" style={{ color: secondaryColor }}>{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-fresher-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
         <div className="rt-fresher-contact">
           {[

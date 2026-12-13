@@ -60,7 +60,7 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
           <div className="rt-creative-avatar">👤</div>
         )}
         <div>
-          <div className="rt-creative-name">{personal.fullName || 'Your Name'}</div>
+          {personal.fullName && <div className="rt-creative-name">{personal.fullName}</div>}
           {career.desiredRole && <div className="rt-creative-role">{career.desiredRole}</div>}
           <div className="rt-creative-contact">
             {personal.email    && <span>✉ {personal.email}</span>}

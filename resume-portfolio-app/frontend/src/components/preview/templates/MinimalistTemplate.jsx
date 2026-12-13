@@ -48,7 +48,7 @@ export default function MinimalistTemplate({
           />
         )}
         <div style={{ flex: 1 }}>
-          <h1 className="rt-min-name">{personal.fullName || 'Minimalist Resume'}</h1>
+          {personal.fullName && <h1 className="rt-min-name">{personal.fullName}</h1>}
           {career.desiredRole && <div className="rt-min-role">{career.desiredRole}</div>}
           <div className="rt-min-contact">
             {[

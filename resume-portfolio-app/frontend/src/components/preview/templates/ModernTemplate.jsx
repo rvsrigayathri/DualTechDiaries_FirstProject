@@ -58,7 +58,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         ) : (
           <div className="rt-modern-avatar">👤</div>
         )}
-        <div className="rt-modern-name">{personal.fullName || 'Your Name'}</div>
+        {personal.fullName && <div className="rt-modern-name">{personal.fullName}</div>}
         {career.desiredRole && <div className="rt-modern-role">{career.desiredRole}</div>}
 
         {/* Contact */}

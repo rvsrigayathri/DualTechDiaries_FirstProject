@@ -49,9 +49,11 @@ export default function DataAnalystTemplate({
             />
           )}
           <div>
-            <h1 className="rt-da-name" style={{ color: secondaryColor || '#134e4a' }}>
-              {personal.fullName || 'Data Analyst'}
-            </h1>
+            {personal.fullName && (
+              <h1 className="rt-da-name" style={{ color: secondaryColor || '#134e4a' }}>
+                {personal.fullName}
+              </h1>
+            )}
             {career.desiredRole && (
               <div className="rt-da-role" style={{ color: accentColor }}>
                 {career.desiredRole}

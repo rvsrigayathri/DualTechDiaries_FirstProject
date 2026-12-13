@@ -21,7 +21,7 @@ export default function TemplateHeader({
   className = ''
 }) {
   const {
-    fullName = 'Your Name',
+    fullName = '',
     photoUrl,
     email,
     phone,
@@ -59,9 +59,11 @@ export default function TemplateHeader({
             />
           )}
           <div>
-            <h1 className="rt-header-name" style={accentColor ? { color: accentColor } : undefined}>
-              {fullName}
-            </h1>
+            {fullName && (
+              <h1 className="rt-header-name" style={accentColor ? { color: accentColor } : undefined}>
+                {fullName}
+              </h1>
+            )}
             {desiredRole && <div className="rt-header-role">{desiredRole}</div>}
           </div>
         </div>
@@ -97,7 +99,7 @@ export default function TemplateHeader({
             <div className="rt-banner-avatar-fallback">👤</div>
           )}
           <div className="rt-banner-text">
-            <h1 className="rt-banner-name">{fullName}</h1>
+            {fullName && <h1 className="rt-banner-name">{fullName}</h1>}
             {desiredRole && <div className="rt-banner-role">{desiredRole}</div>}
             <div className="rt-banner-contact">
               {contactList.map((item, i) => (
@@ -127,9 +129,11 @@ export default function TemplateHeader({
           />
         </div>
       )}
-      <h1 className="rt-header-name" style={accentColor ? { color: accentColor } : undefined}>
-        {fullName}
-      </h1>
+      {fullName && (
+        <h1 className="rt-header-name" style={accentColor ? { color: accentColor } : undefined}>
+          {fullName}
+        </h1>
+      )}
       {desiredRole && <div className="rt-header-role">{desiredRole}</div>}
       <div className="rt-header-contact-inline">
         {contactList.map((item, i) => (

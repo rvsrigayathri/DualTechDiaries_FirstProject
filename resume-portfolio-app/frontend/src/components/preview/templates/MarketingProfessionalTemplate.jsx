@@ -47,8 +47,8 @@ export default function MarketingProfessionalTemplate({
             />
           )}
           <div className="rt-mkt-banner-left">
-            <h1 className="rt-mkt-name">{personal.fullName || 'Marketer'}</h1>
-            <div className="rt-mkt-role">{career.desiredRole || 'Growth & Marketing Lead'}</div>
+            {personal.fullName && <h1 className="rt-mkt-name">{personal.fullName}</h1>}
+            {career.desiredRole && <div className="rt-mkt-role">{career.desiredRole}</div>}
           </div>
         </div>
         <div className="rt-mkt-banner-right">

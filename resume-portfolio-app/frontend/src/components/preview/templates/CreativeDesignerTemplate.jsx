@@ -49,7 +49,7 @@ export default function CreativeDesignerTemplate({
             <div className="rt-c-des-avatar-fallback">🎨</div>
           )}
           <div className="rt-c-des-title-box">
-            <h1 className="rt-c-des-name">{personal.fullName || 'Your Name'}</h1>
+            {personal.fullName && <h1 className="rt-c-des-name">{personal.fullName}</h1>}
             {career.desiredRole && <div className="rt-c-des-role">{career.desiredRole}</div>}
             <div className="rt-c-des-contact-bar">
               {personal.email && <span>✉ {personal.email}</span>}

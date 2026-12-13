@@ -52,10 +52,12 @@ export default function SoftwareDeveloperTemplate({
               />
             )}
             <div>
-              <h1 className="rt-dev-name">{personal.fullName || 'Developer Name'}</h1>
-              <div className="rt-dev-role" style={{ color: accentColor }}>
-                &lt;{career.desiredRole || 'Software Engineer'} /&gt;
-              </div>
+              {personal.fullName && <h1 className="rt-dev-name">{personal.fullName}</h1>}
+              {career.desiredRole && (
+                <div className="rt-dev-role" style={{ color: accentColor }}>
+                  &lt;{career.desiredRole} /&gt;
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -57,7 +57,7 @@ export default function AtsProfessionalTemplate({
       {/* Header */}
       <div className="rt-ats-pro-header" style={atsHeaderStyle}>
         <div style={isPhotoVisible && personal.photoUrl && effAlign !== 'center' ? { flex: 1 } : undefined}>
-          <h1 className="rt-ats-pro-name">{personal.fullName || 'Your Name'}</h1>
+          {personal.fullName && <h1 className="rt-ats-pro-name">{personal.fullName}</h1>}
           {career.desiredRole && <div className="rt-ats-pro-role">{career.desiredRole}</div>}
           {contactParts.length > 0 && (
             <div className="rt-ats-pro-contact">

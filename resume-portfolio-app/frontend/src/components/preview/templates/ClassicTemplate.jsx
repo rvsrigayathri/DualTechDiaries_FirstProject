@@ -30,7 +30,7 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
   const show = (key) => !hidden.includes(key)
 
   const accent = accentColor
-  const name = personal.fullName || 'Your Name'
+  const name = personal.fullName || ''
   const role = career.desiredRole || ''
   const contactParts = [
     personal.email,
@@ -85,7 +85,7 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
             />
           </div>
         )}
-        <div className="rt-classic-name" style={{ color: accent }}>{name}</div>
+        {name && <div className="rt-classic-name" style={{ color: accent }}>{name}</div>}
         {role && <div className="rt-classic-role">{role}</div>}
         {contactParts.length > 0 && (
           <div className="rt-classic-contact">
@@ -260,12 +260,6 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
         </div>
       )}
 
-      {/* Empty state — only shown in editor, not in PDF */}
-      {!personal.fullName && (
-        <div className="rt-placeholder" style={{ textAlign: 'center', marginTop: 40, fontSize: 13 }}>
-          Fill in your details to see your resume here ✦
-        </div>
-      )}
     </div>
   )
 }

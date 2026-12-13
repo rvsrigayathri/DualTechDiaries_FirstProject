@@ -48,7 +48,7 @@ export default function EngineeringProfessionalTemplate({
             />
           )}
           <div>
-            <h1 className="rt-eng-name">{personal.fullName || 'Engineer Name'}</h1>
+            {personal.fullName && <h1 className="rt-eng-name">{personal.fullName}</h1>}
             {career.desiredRole && <div className="rt-eng-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
           </div>
         </div>
