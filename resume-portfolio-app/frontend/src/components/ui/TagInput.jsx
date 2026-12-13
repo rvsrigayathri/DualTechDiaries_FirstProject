@@ -2,22 +2,17 @@ import { useState, useRef } from 'react'
 
 /**
  * Reusable tag/chip input.
- * Supports Space, Enter, Comma, Blur, and mobile IME space insertion.
- * Props:
- *   tags      – string[]
- *   onAdd     – (tag: string) => void
- *   onRemove  – (index: number) => void
- *   placeholder – string
- *   limit     – max tags (optional)
+ * - Single space is preserved inside the input so multi-word skills like "Spring Boot" or "VS Code" work naturally.
+ * - Double Space (press Space twice), Comma (,), Enter, Blur, or tapping "+ Add" creates the blue skill pill.
  */
-export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Type and press Space or Enter', limit }) {
+export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Type skill and press Enter', limit }) {
   const [input, setInput] = useState('')
   const inputRef = useRef(null)
 
   const addTagsBatch = (items) => {
     let addedCount = 0
     for (const rawItem of items) {
-      const val = rawItem.trim()
+      const val = rawItem.replace(/\s+/g, ' ').trim()
       if (!val) continue
       if (limit && tags.length + addedCount >= limit) break
       onAdd(val)
@@ -26,12 +21,12 @@ export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Ty
   }
 
   const submit = () => {
-    const val = input.trim()
+    const val = input.replace(/\s+/g, ' ').trim()
     if (!val) {
       setInput('')
       return
     }
-    const parts = val.split(/[\s,]+/).filter(Boolean)
+    const parts = val.split(',').map(s => s.trim()).filter(Boolean)
     addTagsBatch(parts)
     setInput('')
   }
@@ -39,9 +34,15 @@ export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Ty
   const handleChange = (e) => {
     const raw = e.target.value
 
-    // If the user typed or inserted a trailing space or comma (works on both laptop and mobile virtual keyboards)
-    if (/[\s,]+$/.test(raw)) {
-      const parts = raw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean)
+    // Ignore leading whitespace
+    if (!raw.trim()) {
+      setInput('')
+      return
+    }
+
+    // Double space ("  ") -> commit multi-word skill as blue chip (works on mobile & laptop)
+    if (/\s{2,}$/.test(raw)) {
+      const parts = raw.split(',').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean)
       if (parts.length > 0) {
         addTagsBatch(parts)
       }
@@ -49,11 +50,11 @@ export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Ty
       return
     }
 
-    // If the user pasted or mobile autocomplete inserted multiple words separated by spaces/commas
-    if (/[\s,]/.test(raw)) {
-      const tokens = raw.split(/[\s,]+/)
-      const completed = tokens.slice(0, -1).map(s => s.trim()).filter(Boolean)
-      const remaining = tokens[tokens.length - 1]
+    // Comma (",") -> commit skill(s) before comma, preserve single spaces inside names like "Spring Boot"
+    if (raw.includes(',')) {
+      const tokens = raw.split(',')
+      const completed = tokens.slice(0, -1).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean)
+      const remaining = tokens[tokens.length - 1].replace(/^\s+/, '')
       if (completed.length > 0) {
         addTagsBatch(completed)
       }
@@ -65,13 +66,13 @@ export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Ty
   }
 
   const handleKey = (e) => {
-    if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
-      if (input.trim() || e.key !== ' ') {
-        e.preventDefault()
-        submit()
-      } else {
-        e.preventDefault()
-      }
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault()
+      submit()
+    } else if (e.key === ' ' && input.endsWith(' ') && input.trim()) {
+      // Pressing Space a second time immediately converts "Spring Boot" to a blue chip
+      e.preventDefault()
+      submit()
     } else if (e.key === 'Backspace' && !input && tags.length > 0) {
       onRemove(tags.length - 1)
     }
@@ -95,22 +96,45 @@ export default function TagInput({ tags = [], onAdd, onRemove, placeholder = 'Ty
           </span>
         ))}
         {(!limit || tags.length < limit) && (
-          <input
-            ref={inputRef}
-            type="text"
-            className="tag-input"
-            value={input}
-            onChange={handleChange}
-            onKeyDown={handleKey}
-            onBlur={submit}
-            placeholder={tags.length === 0 ? placeholder : ''}
-            enterKeyHint="done"
-            autoCapitalize="none"
-            autoCorrect="off"
-          />
+          <>
+            <input
+              ref={inputRef}
+              type="text"
+              className="tag-input"
+              value={input}
+              onChange={handleChange}
+              onKeyDown={handleKey}
+              onBlur={submit}
+              placeholder={tags.length === 0 ? placeholder : ''}
+              enterKeyHint="done"
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+            {input.trim() && (
+              <button
+                type="button"
+                className="tag-add-btn"
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  submit()
+                  inputRef.current?.focus()
+                }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (input.trim()) {
+                    submit()
+                    inputRef.current?.focus()
+                  }
+                }}
+                title="Add as skill chip"
+              >
+                + Add
+              </button>
+            )}
+          </>
         )}
       </div>
-      <div className="tag-hint">Press Space, Enter, or comma to add</div>
+      <div className="tag-hint">Type multi-word skills freely (e.g. Spring Boot) · Press Enter, comma, double-space, or + Add</div>
     </>
   )
 }
