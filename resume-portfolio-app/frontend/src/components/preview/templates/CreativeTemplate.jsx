@@ -3,7 +3,7 @@
  * Improved: clearer experience layout, no null/empty renders, tighter spacing.
  */
 
-import { ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -63,11 +63,7 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
           {personal.fullName && <div className="rt-creative-name">{personal.fullName}</div>}
           {career.desiredRole && <div className="rt-creative-role">{career.desiredRole}</div>}
           <div className="rt-creative-contact">
-            {personal.email    && <span>✉ {personal.email}</span>}
-            {personal.phone    && <span>📞 {personal.countryCode} {personal.phone}</span>}
-            {personal.location && <span>📍 {personal.location}</span>}
-            {personal.linkedin && <span>🔗 {personal.linkedin}</span>}
-            {personal.github   && <span>💻 {personal.github}</span>}
+            <ContactBlock personal={personal} layout="inline" />
           </div>
         </div>
       </div>

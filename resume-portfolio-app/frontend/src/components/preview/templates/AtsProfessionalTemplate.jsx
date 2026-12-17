@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * 1. ATS Professional Template
@@ -25,14 +25,7 @@ export default function AtsProfessionalTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
-  const contactParts = [
-    personal.email,
-    personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-    personal.location,
-    personal.linkedin,
-    personal.github,
-    personal.portfolio
-  ].filter(Boolean)
+  const contactParts = getOrderedContactItems(personal).map(c => c.text)
 
   const skillCategories = [
     { label: 'Technical Languages', list: skills.languages },

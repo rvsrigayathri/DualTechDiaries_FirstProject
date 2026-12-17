@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * 8. Senior Executive Template
@@ -50,13 +50,7 @@ export default function SeniorExecutiveTemplate({
         {personal.fullName && <h1 className="rt-sr-exec-name">{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-sr-exec-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
         <div className="rt-sr-exec-contact">
-          {[
-            personal.location,
-            personal.email,
-            personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-            personal.linkedin,
-            personal.portfolio
-          ].filter(Boolean).join('  |  ')}
+          {getOrderedContactItems(personal).map(c => c.text).join('  |  ')}
         </div>
       </header>
       <div className="rt-sr-exec-double-rule" style={{ borderColor: accentColor }} />

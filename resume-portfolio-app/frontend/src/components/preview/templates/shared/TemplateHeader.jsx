@@ -1,4 +1,4 @@
-import { cleanUrl, ProfilePhoto, getPhotoRowStyle, getPhotoJustify } from './TemplateHelpers'
+import { ContactBlock, getOrderedContactItems, ProfilePhoto, getPhotoRowStyle, getPhotoJustify } from './TemplateHelpers'
 
 /**
  * Reusable Resume Header Component.
@@ -33,16 +33,7 @@ export default function TemplateHeader({
   } = personal
 
   const desiredRole = career?.desiredRole || ''
-  const phoneFormatted = phone ? `${countryCode} ${phone}` : ''
-
-  const contactList = [
-    email && { icon: '✉', text: email, href: `mailto:${email}` },
-    phoneFormatted && { icon: '📞', text: phoneFormatted },
-    location && { icon: '📍', text: location },
-    linkedin && { icon: '🔗', text: cleanUrl(linkedin), href: linkedin },
-    github && { icon: '💻', text: cleanUrl(github), href: github },
-    portfolio && { icon: '🌐', text: cleanUrl(portfolio), href: portfolio }
-  ].filter(Boolean)
+  const contactList = getOrderedContactItems(personal, { stripUrl: true })
 
   if (variant === 'split') {
     return (
@@ -68,12 +59,7 @@ export default function TemplateHeader({
           </div>
         </div>
         <div className="rt-header-contact-stack">
-          {contactList.map((item, i) => (
-            <div key={i} className="rt-header-contact-item">
-              <span className="rt-contact-icon">{item.icon}</span>
-              <span>{item.text}</span>
-            </div>
-          ))}
+          <ContactBlock personal={personal} layout="stack" stripUrl itemClassName="rt-header-contact-item" />
         </div>
       </header>
     )
@@ -102,11 +88,7 @@ export default function TemplateHeader({
             {fullName && <h1 className="rt-banner-name">{fullName}</h1>}
             {desiredRole && <div className="rt-banner-role">{desiredRole}</div>}
             <div className="rt-banner-contact">
-              {contactList.map((item, i) => (
-                <span key={i} className="rt-banner-contact-item">
-                  {item.icon} {item.text}
-                </span>
-              ))}
+              <ContactBlock personal={personal} layout="inline" stripUrl itemClassName="rt-banner-contact-item" />
             </div>
           </div>
         </div>

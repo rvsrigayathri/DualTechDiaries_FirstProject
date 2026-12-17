@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * 12. Premium Corporate Template
@@ -54,13 +54,7 @@ export default function PremiumCorporateTemplate({
             {personal.fullName && <h1 className="rt-prem-name" style={{ color: secondaryColor }}>{personal.fullName}</h1>}
             {career.desiredRole && <div className="rt-prem-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
             <div className="rt-prem-contact">
-              {[
-                personal.location,
-                personal.email,
-                personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-                personal.linkedin,
-                personal.portfolio
-              ].filter(Boolean).join('  ◆  ')}
+              {getOrderedContactItems(personal).map(c => c.text).join('  ◆  ')}
             </div>
           </div>
         </div>

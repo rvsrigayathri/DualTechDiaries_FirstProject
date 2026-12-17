@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
 
 /**
  * 4. Software Developer Template
@@ -62,12 +62,7 @@ export default function SoftwareDeveloperTemplate({
           </div>
         </div>
         <div className="rt-dev-header-right">
-          {personal.email && <div>✉ {personal.email}</div>}
-          {personal.phone && <div>📞 {personal.countryCode} {personal.phone}</div>}
-          {personal.location && <div>📍 {personal.location}</div>}
-          {personal.github && <div>💻 {personal.github}</div>}
-          {personal.linkedin && <div>🔗 {personal.linkedin}</div>}
-          {personal.portfolio && <div>🌐 {personal.portfolio}</div>}
+          <ContactBlock personal={personal} layout="stack" />
         </div>
       </header>
 

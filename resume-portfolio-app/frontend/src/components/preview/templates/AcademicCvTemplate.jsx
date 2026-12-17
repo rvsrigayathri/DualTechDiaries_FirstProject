@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * 6. Academic CV Template
@@ -44,13 +44,7 @@ export default function AcademicCvTemplate({
         {personal.fullName && <h1 className="rt-acad-name">{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-acad-role">{career.desiredRole}</div>}
         <div className="rt-acad-contact">
-          {[
-            personal.location,
-            personal.email,
-            personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-            personal.portfolio,
-            personal.linkedin
-          ].filter(Boolean).join('  •  ')}
+          {getOrderedContactItems(personal).map(c => c.text).join('  •  ')}
         </div>
       </div>
       <div className="rt-acad-rule" />

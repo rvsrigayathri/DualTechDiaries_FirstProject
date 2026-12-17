@@ -1,4 +1,4 @@
-import { ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * ATS-Friendly Template — clean single-column, maximally parseable.
@@ -44,14 +44,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {personal.fullName && <div className="rt-ats-name">{personal.fullName}</div>}
       {career.desiredRole && <div className="rt-ats-role">{career.desiredRole}</div>}
       <div className="rt-ats-contact">
-        {[
-          personal.email,
-          personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-          personal.location,
-          personal.linkedin,
-          personal.github,
-          personal.portfolio
-        ].filter(Boolean).join('  |  ')}
+        {getOrderedContactItems(personal).map(c => c.text).join('  |  ')}
       </div>
       <hr className="rt-ats-rule" />
 

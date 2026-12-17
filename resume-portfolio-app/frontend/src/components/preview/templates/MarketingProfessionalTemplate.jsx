@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
 
 /**
  * 9. Marketing Professional Template
@@ -52,11 +52,7 @@ export default function MarketingProfessionalTemplate({
           </div>
         </div>
         <div className="rt-mkt-banner-right">
-          {personal.email && <div>✉ {personal.email}</div>}
-          {personal.phone && <div>📞 {personal.countryCode} {personal.phone}</div>}
-          {personal.location && <div>📍 {personal.location}</div>}
-          {personal.linkedin && <div>🔗 LinkedIn</div>}
-          {personal.portfolio && <div>🌐 Portfolio</div>}
+          <ContactBlock personal={personal} layout="stack" />
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
 
 /**
  * 3. Creative Designer Template
@@ -52,12 +52,7 @@ export default function CreativeDesignerTemplate({
             {personal.fullName && <h1 className="rt-c-des-name">{personal.fullName}</h1>}
             {career.desiredRole && <div className="rt-c-des-role">{career.desiredRole}</div>}
             <div className="rt-c-des-contact-bar">
-              {personal.email && <span>✉ {personal.email}</span>}
-              {personal.phone && <span>📞 {personal.countryCode} {personal.phone}</span>}
-              {personal.location && <span>📍 {personal.location}</span>}
-              {personal.portfolio && <span style={{ fontWeight: 600 }}>🌐 {personal.portfolio}</span>}
-              {personal.linkedin && <span>🔗 LinkedIn</span>}
-              {personal.github && <span>💻 GitHub</span>}
+              <ContactBlock personal={personal} layout="inline" />
             </div>
           </div>
         </div>

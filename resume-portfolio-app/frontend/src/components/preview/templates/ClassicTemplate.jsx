@@ -3,7 +3,7 @@
  * Improved: tighter spacing, clearer experience layout, no null/empty renders.
  */
 
-import { ProfilePhoto } from './shared/TemplateHelpers'
+import { ProfilePhoto, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /** Render an experience entry with clear hierarchy */
 function ExpEntry({ e, accent }) {
@@ -32,14 +32,7 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
   const accent = accentColor
   const name = personal.fullName || ''
   const role = career.desiredRole || ''
-  const contactParts = [
-    personal.email,
-    personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-    personal.location,
-    personal.linkedin,
-    personal.github,
-    personal.portfolio
-  ].filter(Boolean)
+  const contactParts = getOrderedContactItems(personal).map(c => c.text)
 
   const allSkills = [
     ...skills.languages, ...skills.frontend, ...skills.backend,

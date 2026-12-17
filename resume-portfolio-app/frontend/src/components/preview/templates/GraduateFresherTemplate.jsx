@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * 7. Graduate Fresher Template
@@ -52,14 +52,7 @@ export default function GraduateFresherTemplate({
         {personal.fullName && <h1 className="rt-fresher-name" style={{ color: secondaryColor }}>{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-fresher-role" style={{ color: accentColor }}>{career.desiredRole}</div>}
         <div className="rt-fresher-contact">
-          {[
-            personal.email,
-            personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-            personal.location,
-            personal.github,
-            personal.linkedin,
-            personal.portfolio
-          ].filter(Boolean).join('  •  ')}
+          {getOrderedContactItems(personal).map(c => c.text).join('  •  ')}
         </div>
       </div>
       <div className="rt-fresher-bar" style={{ background: accentColor }} />

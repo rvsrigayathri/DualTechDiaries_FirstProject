@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems } from './shared/TemplateHelpers'
 
 /**
  * 11. Minimalist Template
@@ -51,14 +51,7 @@ export default function MinimalistTemplate({
           {personal.fullName && <h1 className="rt-min-name">{personal.fullName}</h1>}
           {career.desiredRole && <div className="rt-min-role">{career.desiredRole}</div>}
           <div className="rt-min-contact">
-            {[
-              personal.email,
-              personal.phone ? `${personal.countryCode} ${personal.phone}` : '',
-              personal.location,
-              personal.portfolio,
-              personal.github,
-              personal.linkedin
-            ].filter(Boolean).join('  /  ')}
+            {getOrderedContactItems(personal).map(c => c.text).join('  /  ')}
           </div>
         </div>
       </header>

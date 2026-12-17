@@ -4,7 +4,7 @@
  * avatar centred, sidebar scales with content.
  */
 
-import { ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoJustify, ContactBlock } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -63,12 +63,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
 
         {/* Contact */}
         <div className="rt-modern-sec-title">Contact</div>
-        {personal.email    && <div className="rt-modern-contact-item">✉ {personal.email}</div>}
-        {personal.phone    && <div className="rt-modern-contact-item">📞 {personal.countryCode} {personal.phone}</div>}
-        {personal.location && <div className="rt-modern-contact-item">📍 {personal.location}</div>}
-        {personal.linkedin && <div className="rt-modern-contact-item">🔗 {personal.linkedin}</div>}
-        {personal.github   && <div className="rt-modern-contact-item">💻 {personal.github}</div>}
-        {personal.portfolio && <div className="rt-modern-contact-item">🌐 {personal.portfolio}</div>}
+        <ContactBlock personal={personal} layout="sidebar" itemClassName="rt-modern-contact-item" />
 
         {/* Technical Skills */}
         {allSkills.length > 0 && (

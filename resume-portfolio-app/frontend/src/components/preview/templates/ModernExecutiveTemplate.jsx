@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, ContactBlock } from './shared/TemplateHelpers'
 
 /**
  * 2. Modern Executive Template
@@ -60,12 +60,7 @@ export default function ModernExecutiveTemplate({
         {/* Contact info */}
         <div className="rt-m-exec-side-sec">
           <div className="rt-m-exec-side-title">CONTACT</div>
-          {personal.email && <div className="rt-m-exec-side-item">✉ {personal.email}</div>}
-          {personal.phone && <div className="rt-m-exec-side-item">📞 {personal.countryCode} {personal.phone}</div>}
-          {personal.location && <div className="rt-m-exec-side-item">📍 {personal.location}</div>}
-          {personal.linkedin && <div className="rt-m-exec-side-item">🔗 {personal.linkedin}</div>}
-          {personal.github && <div className="rt-m-exec-side-item">💻 {personal.github}</div>}
-          {personal.portfolio && <div className="rt-m-exec-side-item">🌐 {personal.portfolio}</div>}
+          <ContactBlock personal={personal} layout="sidebar" itemClassName="rt-m-exec-side-item" />
         </div>
 
         {/* Skills */}

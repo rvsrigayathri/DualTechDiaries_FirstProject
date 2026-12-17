@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
 
 /**
  * 5. Data Analyst Template
@@ -62,11 +62,7 @@ export default function DataAnalystTemplate({
           </div>
         </div>
         <div className="rt-da-header-right">
-          {personal.email && <div>✉ {personal.email}</div>}
-          {personal.phone && <div>📞 {personal.countryCode} {personal.phone}</div>}
-          {personal.location && <div>📍 {personal.location}</div>}
-          {personal.linkedin && <div>🔗 {personal.linkedin}</div>}
-          {personal.github && <div>💻 {personal.github}</div>}
+          <ContactBlock personal={personal} layout="stack" />
         </div>
       </div>
       <div className="rt-da-divider" style={{ background: accentColor }} />
