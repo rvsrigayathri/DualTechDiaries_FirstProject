@@ -1010,13 +1010,13 @@ a { color: var(--blue); text-decoration: none; }
 }
 .rt-text { font-size: 11px; line-height: 1.55; color: #17233c; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rt-entry { margin-bottom: 8px; }
-.rt-entry-title { font-size: 12px; font-weight: 700; color: #17233c; line-height: 1.3; }
-.rt-entry-org  { font-size: 11px; font-weight: 600; color: #2a3a5a; margin-top: 1px; }
-.rt-entry-date { font-size: 10.5px; color: #68758b; margin-top: 1px; }
-.rt-entry-sub  { font-size: 10.5px; color: #68758b; margin-top: 1px; }
-.rt-entry-desc { font-size: 11px; margin-top: 4px; line-height: 1.55; white-space: pre-wrap; color: #2d3a4f; }
+.rt-entry-title { font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+.rt-entry-org  { font-size: 11px; font-weight: 700; color: #17233c; margin-top: 2px; }
+.rt-entry-date { font-size: 10.5px; font-weight: 700; color: #1e293b; margin-top: 2px; }
+.rt-entry-sub  { font-size: 10.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+.rt-entry-desc { font-size: 11px; margin-top: 4px; line-height: 1.55; white-space: pre-wrap; color: #1e293b; }
 .rt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-.rt-tag { padding: 2px 8px; border-radius: 100px; background: #e8eeff; color: #1a2c5b; font-size: 10px; font-weight: 500; }
+.rt-tag { padding: 2px 8px; border-radius: 100px; background: #e8eeff; color: #0f172a; font-size: 10px; font-weight: 600; }
 .rt-photo { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; float: right; margin-left: 12px; border: 2px solid #dce2ed; }
 .rt-placeholder { color: #a0a9b8; font-style: italic; }
 
@@ -1035,10 +1035,10 @@ a { color: var(--blue); text-decoration: none; }
 
 /* Experience entry layout — job title + org + date + description */
 .rt-exp-entry { margin-bottom: 9px; }
-.rt-exp-title { font-size: 12px; font-weight: 700; color: #17233c; }
-.rt-exp-org   { font-size: 11px; font-weight: 600; color: #2a3a5a; margin-top: 1px; }
-.rt-exp-date  { font-size: 10px; color: #68758b; margin-top: 1px; font-style: italic; }
-.rt-exp-desc  { font-size: 11px; margin-top: 4px; line-height: 1.55; color: #2d3a4f; white-space: pre-wrap; }
+.rt-exp-title { font-size: 12px; font-weight: 700; color: #0f172a; }
+.rt-exp-org   { font-size: 11px; font-weight: 700; color: #17233c; margin-top: 2px; }
+.rt-exp-date  { font-size: 10.5px; font-weight: 700; color: #1e293b; margin-top: 2px; }
+.rt-exp-desc  { font-size: 11px; margin-top: 4px; line-height: 1.55; color: #1e293b; white-space: pre-wrap; }
 
 /* Creative template */
 .rt-creative { font-family: 'Inter', sans-serif; color: #17233c; }
@@ -1055,14 +1055,14 @@ a { color: var(--blue); text-decoration: none; }
 /* ATS template */
 .rt-ats { font-family: 'Inter', sans-serif; padding: 22px 28px; color: #111; }
 .rt-ats-name { font-size: 19px; font-weight: 700; color: #111; text-align: center; }
-.rt-ats-role { font-size: 11.5px; color: #555; text-align: center; margin-top: 2px; }
-.rt-ats-contact { text-align: center; font-size: 10.5px; color: #555; margin-top: 5px; }
+.rt-ats-role { font-size: 11.5px; font-weight: 600; color: #1e293b; text-align: center; margin-top: 2px; }
+.rt-ats-contact { text-align: center; font-size: 10.5px; font-weight: 500; color: #1e293b; margin-top: 5px; }
 .rt-ats-rule { border: none; border-top: 1.5px solid #333; margin: 12px 0 8px; }
 .rt-ats-thin { border: none; border-top: 1px solid #ccc; margin: 8px 0 7px; }
 .rt-ats-sec-h { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #111; margin-bottom: 7px; }
 .rt-ats-entry-title { font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
-.rt-ats-entry-sub { font-size: 10.5px; color: #555; display: flex; justify-content: space-between; margin-top: 1px; gap: 8px; }
-.rt-ats-entry-desc { font-size: 10.5px; margin-top: 4px; line-height: 1.6; white-space: pre-wrap; color: #222; }
+.rt-ats-entry-sub { font-size: 10.5px; font-weight: 700; color: #111827; display: flex; justify-content: space-between; margin-top: 2px; gap: 8px; }
+.rt-ats-entry-desc { font-size: 10.5px; margin-top: 4px; line-height: 1.6; white-space: pre-wrap; color: #1e293b; }
 .rt-ats-skill-line { font-size: 11px; line-height: 1.75; }
 
 /* ── Sizing & Spacing Modifiers for Resume Page ── */
@@ -1665,7 +1665,7 @@ a { color: var(--blue); text-decoration: none; }
 .rt-dev-proj-top { display: flex; justify-content: space-between; align-items: center; }
 .rt-dev-proj-title { font-size: 11.5px; font-weight: 700; color: #0f172a; }
 .rt-dev-proj-link { font-size: 9.5px; color: #2563eb; }
-.rt-dev-proj-tech { font-size: 10px; color: #64748b; font-family: monospace; margin-top: 1px; }
+.rt-dev-proj-tech { font-size: 10.5px; color: #0f172a; font-weight: 700; margin-top: 3px; line-height: 1.45; }
 
 /* 5. Data Analyst */
 .rt-data-analyst { padding: 22px 26px; color: #134e4a; }
@@ -1681,7 +1681,7 @@ a { color: var(--blue); text-decoration: none; }
 .rt-da-skill-label { font-weight: 700; width: 170px; flex-shrink: 0; color: #134e4a; }
 .rt-da-skill-vals { color: #374151; }
 .rt-da-proj-item { margin-bottom: 7px; }
-.rt-da-proj-tools { font-size: 10px; color: #0f766e; font-weight: 600; margin-top: 1px; }
+.rt-da-proj-tools { font-size: 10.5px; color: #0f766e; font-weight: 700; margin-top: 2px; }
 
 /* 6. Academic CV */
 .rt-academic { padding: 24px 28px; color: #1f2937; }
@@ -2036,8 +2036,11 @@ a { color: var(--blue); text-decoration: none; }
   .rt-classic-name  { color: inherit !important; } /* accent color set via style= */
   .rt-section-title { color: inherit !important; } /* accent color set via style= */
   .rt-classic-role,
-  .rt-classic-contact,
-  .rt-entry-sub { color: #4a5568 !important; }
+  .rt-classic-contact { color: #1e293b !important; }
+  .rt-entry-sub,
+  .rt-entry-date,
+  .rt-exp-date,
+  .rt-dev-proj-tech { color: #0f172a !important; font-weight: 700 !important; }
 
   .rt-modern-sidebar, .rt-m-exec-sidebar { color: #fff !important; }
   .rt-modern-name, .rt-m-exec-side-name  { color: #fff !important; }
@@ -2048,7 +2051,8 @@ a { color: var(--blue); text-decoration: none; }
   .rt-ats-name, .rt-ats-pro-name  { color: #111 !important; }
   .rt-ats-sec-h, .rt-ats-pro-sec-title { color: #111 !important; }
   .rt-ats-entry-title { color: #111 !important; font-weight: 700 !important; }
-  .rt-ats-entry-sub, .rt-ats-role, .rt-ats-contact { color: #444 !important; }
+  .rt-ats-entry-sub { color: #111827 !important; font-weight: 700 !important; }
+  .rt-ats-role, .rt-ats-contact { color: #1e293b !important; }
 
   /* ── Allow sections and entries to break across pages naturally ── */
   .rt-section,

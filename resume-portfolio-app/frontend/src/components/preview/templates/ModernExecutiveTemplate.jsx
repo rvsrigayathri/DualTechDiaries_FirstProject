@@ -83,7 +83,7 @@ export default function ModernExecutiveTemplate({
             {certifications.map(c => (
               <div key={c.id} style={{ marginBottom: 6 }}>
                 <div style={{ fontWeight: 600, fontSize: 11, color: '#fff' }}>{c.name}</div>
-                <div style={{ fontSize: 9.5, color: '#94a3b8' }}>{[c.issuer, c.year].filter(Boolean).join(' · ')}</div>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#e2e8f0' }}>{[c.issuer, c.year].filter(Boolean).join(' · ')}</div>
               </div>
             ))}
           </div>
