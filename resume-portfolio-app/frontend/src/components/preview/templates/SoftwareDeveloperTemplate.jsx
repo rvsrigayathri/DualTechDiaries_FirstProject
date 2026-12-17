@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, ProjectLink, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 4. Software Developer Template
@@ -104,8 +104,8 @@ export default function SoftwareDeveloperTemplate({
               <div key={p.id} className="rt-dev-proj-card">
                 <div className="rt-dev-proj-top">
                   <span className="rt-dev-proj-title">{p.title}</span>
-                  {p.link && <span className="rt-dev-proj-link">{p.link}</span>}
                 </div>
+                <ProjectLink link={p.link} accentColor={accentColor} />
                 {p.tech && <div className="rt-dev-proj-tech">Stack: {p.tech}</div>}
                 {p.description && <div className="rt-text" style={{ marginTop: 4 }}>{p.description}</div>}
               </div>

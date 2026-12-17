@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, ProjectLink, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 5. Data Analyst Template
@@ -98,8 +98,8 @@ export default function DataAnalystTemplate({
             <div key={p.id} className="rt-da-proj-item">
               <div className="rt-entry-title">
                 {p.title}
-                {p.link && <span className="rt-entry-link"> | {p.link}</span>}
               </div>
+              <ProjectLink link={p.link} accentColor={accentColor} />
               {p.tech && <div className="rt-da-proj-tools">Tools: {p.tech}</div>}
               {p.description && <div className="rt-entry-desc">{p.description}</div>}
             </div>

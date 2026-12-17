@@ -1,4 +1,4 @@
-import { ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ProfilePhoto, ProjectLink, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * ATS-Friendly Template — clean single-column, maximally parseable.
@@ -122,8 +122,8 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
             <div key={p.id} style={{ marginBottom: 7 }}>
               <div className="rt-ats-entry-title">
                 <span>{p.title}</span>
-                {p.link && <span style={{ fontSize: 10, fontWeight: 400 }}>{p.link}</span>}
               </div>
+              <ProjectLink link={p.link} accentColor="#1d4ed8" />
               {p.tech && <div className="rt-ats-entry-sub"><span>Tech: {p.tech}</span></div>}
               {p.description && <div className="rt-ats-entry-desc">{p.description}</div>}
             </div>

@@ -4,7 +4,7 @@
  * avatar centred, sidebar scales with content.
  */
 
-import { ProfilePhoto, getPhotoJustify, ContactBlock, getSummaryTitle } from './shared/TemplateHelpers'
+import { ProfilePhoto, ProjectLink, getPhotoJustify, ContactBlock, getSummaryTitle } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -159,8 +159,8 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
               <div key={p.id} className="rt-entry">
                 <div className="rt-entry-title">
                   {p.title}
-                  {p.link && <span style={{ fontSize: 9.5, fontWeight: 400, marginLeft: 8, opacity: 0.8 }}>{p.link}</span>}
                 </div>
+                <ProjectLink link={p.link} accentColor={accentColor} />
                 {p.tech && <div className="rt-entry-sub">{p.tech}</div>}
                 {p.description && <div className="rt-entry-desc">{p.description}</div>}
               </div>

@@ -157,15 +157,69 @@ export function EduItem({ degree, specialization, institution, university, start
 }
 
 /**
- * Reusable Project Entry with clean URL and bullet description.
+ * Normalizes a user-provided project URL into a safe clickable href.
  */
-export function ProjectItem({ title, tech, link, description }) {
+export function formatProjectHref(url) {
+  const trimmed = url?.trim()
+  if (!trimmed) return ''
+  if (/^(?:javascript|data|vbscript):/i.test(trimmed)) return ''
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
+/**
+ * Prominent clickable project repository / demo badge rendered beneath the project title
+ * so GitHub and demo links stay clearly visible instead of tucked into a corner.
+ */
+export function ProjectLink({ link, accentColor = '#2563eb' }) {
+  const trimmed = link?.trim()
+  if (!trimmed) return null
+  const href = formatProjectHref(trimmed)
+  const isGitHub = /github\.com/i.test(trimmed)
+  const label = isGitHub ? 'GitHub' : 'Link'
+  const style = {
+    color: accentColor,
+    backgroundColor: `${accentColor}12`,
+    borderColor: `${accentColor}40`
+  }
+  const inner = (
+    <>
+      <span className="rt-proj-link-icon">
+        <ContactIcon type={isGitHub ? 'github' : 'portfolio'} size={11} />
+      </span>
+      <span className="rt-proj-link-label">{label}:</span>
+      <span className="rt-proj-link-url">{trimmed}</span>
+    </>
+  )
+
+  return (
+    <div className="rt-proj-link-wrap">
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rt-proj-link-badge"
+          style={style}
+        >
+          {inner}
+        </a>
+      ) : (
+        <span className="rt-proj-link-badge" style={style}>
+          {inner}
+        </span>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Reusable Project Entry with prominent link badge and bullet description.
+ */
+export function ProjectItem({ title, tech, link, description, accentColor = '#2563eb' }) {
   return (
     <div className="rt-entry">
-      <div className="rt-entry-title">
-        {title}
-        {link && <span className="rt-entry-link"> ({cleanUrl(link)})</span>}
-      </div>
+      {title && <div className="rt-entry-title">{title}</div>}
+      <ProjectLink link={link} accentColor={accentColor} />
       {tech && <div className="rt-entry-sub">Tech: {tech}</div>}
       {description && <FormattedText content={description} className="rt-entry-desc" />}
     </div>

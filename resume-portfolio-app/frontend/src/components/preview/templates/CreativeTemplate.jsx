@@ -3,7 +3,7 @@
  * Improved: clearer experience layout, no null/empty renders, tighter spacing.
  */
 
-import { ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle } from './shared/TemplateHelpers'
+import { ProfilePhoto, ProjectLink, getPhotoRowStyle, ContactBlock, getSummaryTitle } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -96,6 +96,7 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
                 {projects.map(p => (
                   <div key={p.id} className="rt-entry">
                     <div className="rt-entry-title">{p.title}</div>
+                    <ProjectLink link={p.link} accentColor={accentColor} />
                     {p.tech && <div className="rt-entry-sub">{p.tech}</div>}
                     {p.description && <div className="rt-entry-desc">{p.description}</div>}
                   </div>

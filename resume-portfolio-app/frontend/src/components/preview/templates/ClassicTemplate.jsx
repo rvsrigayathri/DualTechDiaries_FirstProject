@@ -3,7 +3,7 @@
  * Improved: tighter spacing, clearer experience layout, no null/empty renders.
  */
 
-import { ProfilePhoto, getOrderedContactItems, getSummaryTitle, getAllSkills } from './shared/TemplateHelpers'
+import { ProfilePhoto, ProjectLink, getOrderedContactItems, getSummaryTitle, getAllSkills } from './shared/TemplateHelpers'
 
 /** Render an experience entry with clear hierarchy */
 function ExpEntry({ e, accent }) {
@@ -159,8 +159,8 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
             <div key={p.id} className="rt-entry">
               <div className="rt-entry-title">
                 {p.title}
-                {p.link && <span style={{ fontSize: 9.5, fontWeight: 400, marginLeft: 8, color: accent }}>{p.link}</span>}
               </div>
+              <ProjectLink link={p.link} accentColor={accent} />
               {p.tech && <div className="rt-entry-sub">{p.tech}</div>}
               {p.description && <div className="rt-entry-desc">{p.description}</div>}
             </div>
