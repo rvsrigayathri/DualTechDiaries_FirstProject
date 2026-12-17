@@ -34,6 +34,62 @@ export function formatOrgLocation(org, location) {
 }
 
 /**
+ * Returns the relevant heading ('Professional Summary' vs 'Career Objective')
+ * matching whichever narrative field the user populated.
+ */
+export function getSummaryTitle(career = {}, { upper = true, fresherFirst = false } = {}) {
+  const hasSummary = Boolean(career?.summary?.trim())
+  const hasObjective = Boolean(career?.objective?.trim())
+  let label = 'Professional Summary'
+  if (fresherFirst) {
+    label = hasObjective ? 'Career Objective' : 'Professional Summary'
+  } else if (!hasSummary && hasObjective) {
+    label = 'Career Objective'
+  }
+  return upper ? label.toUpperCase() : label
+}
+
+/**
+ * Returns non-empty categorized skill groups using consistent form-aligned labels.
+ */
+export function getCategorizedSkills(skills = {}) {
+  return [
+    { label: 'Programming Languages', list: skills?.languages || [] },
+    { label: 'Frontend', list: skills?.frontend || [] },
+    { label: 'Backend', list: skills?.backend || [] },
+    { label: 'Databases', list: skills?.databases || [] },
+    { label: 'Tools & Platforms', list: skills?.tools || [] },
+    { label: 'Soft Skills', list: skills?.soft || [] }
+  ].filter(g => g.list.length > 0)
+}
+
+/**
+ * Returns a combined flat skill array across all categories (optionally including soft skills).
+ */
+export function getAllSkills(skills = {}, { includeSoft = true } = {}) {
+  return [
+    ...(skills?.languages || []),
+    ...(skills?.frontend || []),
+    ...(skills?.backend || []),
+    ...(skills?.databases || []),
+    ...(skills?.tools || []),
+    ...(includeSoft ? (skills?.soft || []) : [])
+  ]
+}
+
+/**
+ * Returns an accurate Skills section title matching whether technical and/or soft skills are rendered.
+ */
+export function getSkillsTitle(skills = {}, { upper = true, includeSoft = true } = {}) {
+  const hasTech = getAllSkills(skills, { includeSoft: false }).length > 0
+  const hasSoft = includeSoft && (skills?.soft?.length || 0) > 0
+  let label = 'Technical Skills'
+  if (hasTech && hasSoft) label = 'Technical & Soft Skills'
+  else if (!hasTech && hasSoft) label = 'Soft Skills'
+  return upper ? label.toUpperCase() : label
+}
+
+/**
  * Smart description parser:
  * Automatically formats multi-line bullet points (lines starting with -, *, •)
  * into semantic lists, and multiline text with proper spacing.

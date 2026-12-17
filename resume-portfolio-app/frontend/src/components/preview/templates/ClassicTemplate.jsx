@@ -3,7 +3,7 @@
  * Improved: tighter spacing, clearer experience layout, no null/empty renders.
  */
 
-import { ProfilePhoto, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ProfilePhoto, getOrderedContactItems, getSummaryTitle, getAllSkills } from './shared/TemplateHelpers'
 
 /** Render an experience entry with clear hierarchy */
 function ExpEntry({ e, accent }) {
@@ -34,10 +34,7 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
   const role = career.desiredRole || ''
   const contactParts = getOrderedContactItems(personal).map(c => c.text)
 
-  const allSkills = [
-    ...skills.languages, ...skills.frontend, ...skills.backend,
-    ...skills.databases, ...skills.tools
-  ]
+  const allSkills = getAllSkills(skills, { includeSoft: false })
   const softSkills = skills.soft
 
   const style = { fontFamily: fontFamily === 'Georgia' ? 'Georgia, serif' : fontFamily + ', sans-serif' }
@@ -95,7 +92,7 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
       {/* Summary */}
       {show('summary') && (career.summary || career.objective) && (
         <div className="rt-section">
-          <div className="rt-section-title" style={{ color: accent }}>Professional Summary</div>
+          <div className="rt-section-title" style={{ color: accent }}>{getSummaryTitle(career, { upper: false })}</div>
           <div className="rt-text">{career.summary || career.objective}</div>
         </div>
       )}
@@ -124,16 +121,20 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
       )}
 
       {/* Skills */}
-      {show('skills') && allSkills.length > 0 && (
+      {show('skills') && (allSkills.length > 0 || softSkills.length > 0) && (
         <div className="rt-section">
-          <div className="rt-section-title" style={{ color: accent }}>Technical Skills</div>
-          <div className="rt-tags">
-            {allSkills.map((s, i) => (
-              <span key={i} className="rt-tag" style={{ background: accentColor + '18', color: '#17233c' }}>{s}</span>
-            ))}
+          <div className="rt-section-title" style={{ color: accent }}>
+            {allSkills.length > 0 ? 'Technical Skills' : 'Soft Skills'}
           </div>
+          {allSkills.length > 0 && (
+            <div className="rt-tags">
+              {allSkills.map((s, i) => (
+                <span key={i} className="rt-tag" style={{ background: accentColor + '18', color: '#17233c' }}>{s}</span>
+              ))}
+            </div>
+          )}
           {softSkills.length > 0 && (
-            <div className="rt-text" style={{ marginTop: 6 }}>
+            <div className="rt-text" style={{ marginTop: allSkills.length > 0 ? 6 : 0 }}>
               <strong>Soft Skills: </strong>{softSkills.join(', ')}
             </div>
           )}
@@ -228,7 +229,13 @@ export default function ClassicTemplate({ data, accentColor = '#2457d6', fontFam
       {/* Languages + Interests */}
       {((show('languages') && languages.length > 0) || (show('interests') && interests.length > 0)) && (
         <div className="rt-section">
-          <div className="rt-section-title" style={{ color: accent }}>Languages &amp; Interests</div>
+          <div className="rt-section-title" style={{ color: accent }}>
+            {languages.length > 0 && interests.length > 0
+              ? 'Languages & Interests'
+              : languages.length > 0
+                ? 'Languages'
+                : 'Interests'}
+          </div>
           {languages.length > 0 && (
             <div className="rt-text"><strong>Languages: </strong>
               {languages.map(l => `${l.language}${l.proficiency ? ` (${l.proficiency})` : ''}`).join(' · ')}

@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 11. Minimalist Template
@@ -24,14 +24,7 @@ export default function MinimalistTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
-  const allSkills = [
-    ...(skills.languages || []),
-    ...(skills.frontend || []),
-    ...(skills.backend || []),
-    ...(skills.databases || []),
-    ...(skills.tools || []),
-    ...(skills.soft || [])
-  ]
+  const allSkills = getAllSkills(skills)
 
   return (
     <div className="rt-minimal" style={{ fontFamily: ff }}>
@@ -56,10 +49,10 @@ export default function MinimalistTemplate({
         </div>
       </header>
 
-      {/* Bio */}
+      {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Profile</div>
+          <div className="rt-min-label">{getSummaryTitle(career, { upper: false })}</div>
           <div className="rt-min-content rt-text">{career.summary || career.objective}</div>
         </section>
       )}
@@ -79,7 +72,7 @@ export default function MinimalistTemplate({
       {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Selected Work</div>
+          <div className="rt-min-label">Projects</div>
           <div className="rt-min-content">
             {projects.map(p => (
               <ProjectItem key={p.id} {...p} />
@@ -91,7 +84,7 @@ export default function MinimalistTemplate({
       {/* Skills */}
       {show('skills') && allSkills.length > 0 && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Expertise</div>
+          <div className="rt-min-label">{getSkillsTitle(skills, { upper: false })}</div>
           <div className="rt-min-content rt-text">
             {allSkills.join('  •  ')}
           </div>
@@ -113,7 +106,7 @@ export default function MinimalistTemplate({
       {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Credentials</div>
+          <div className="rt-min-label">Certifications</div>
           <div className="rt-min-content">
             {certifications.map(c => (
               <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />

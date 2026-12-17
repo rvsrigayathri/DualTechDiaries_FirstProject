@@ -3,7 +3,7 @@
  * Improved: clearer experience layout, no null/empty renders, tighter spacing.
  */
 
-import { ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -72,7 +72,7 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
         {/* Summary — full width */}
         {show('summary') && (career.summary || career.objective) && (
           <div style={{ marginBottom: 14 }}>
-            <SecH>Professional Summary</SecH>
+            <SecH>{getSummaryTitle(career, { upper: false })}</SecH>
             <div className="rt-text">{career.summary || career.objective}</div>
           </div>
         )}

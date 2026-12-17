@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 12. Premium Corporate Template
@@ -25,14 +25,7 @@ export default function PremiumCorporateTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Inter' ? 'Inter, sans-serif' : 'Georgia, serif'
-  const allSkills = [
-    ...(skills.languages || []),
-    ...(skills.frontend || []),
-    ...(skills.backend || []),
-    ...(skills.databases || []),
-    ...(skills.tools || []),
-    ...(skills.soft || [])
-  ]
+  const allSkills = getAllSkills(skills)
 
   return (
     <div className="rt-prem-corp" style={{ fontFamily: ff }}>
@@ -60,11 +53,11 @@ export default function PremiumCorporateTemplate({
         </div>
       </header>
 
-      {/* Executive Summary */}
+      {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-prem-sec">
           <div className="rt-prem-sec-h" style={{ borderBottomColor: accentColor, color: secondaryColor }}>
-            EXECUTIVE SUMMARY
+            {getSummaryTitle(career)}
           </div>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
@@ -82,11 +75,11 @@ export default function PremiumCorporateTemplate({
         </section>
       )}
 
-      {/* Core Competencies */}
+      {/* Skills */}
       {show('skills') && allSkills.length > 0 && (
         <section className="rt-prem-sec">
           <div className="rt-prem-sec-h" style={{ borderBottomColor: accentColor, color: secondaryColor }}>
-            AREAS OF EXPERTISE
+            {getSkillsTitle(skills)}
           </div>
           <div className="rt-prem-skills-row">
             {allSkills.map((s, i) => (
@@ -100,7 +93,7 @@ export default function PremiumCorporateTemplate({
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-prem-sec">
           <div className="rt-prem-sec-h" style={{ borderBottomColor: accentColor, color: secondaryColor }}>
-            EDUCATION &amp; DEGREES
+            EDUCATION
           </div>
           {education.filter(e => e.degree || e.institution).map(e => (
             <EduItem key={e.id} {...e} />
@@ -108,11 +101,11 @@ export default function PremiumCorporateTemplate({
         </section>
       )}
 
-      {/* Leadership & Advisory */}
+      {/* Leadership */}
       {show('leadership') && leadership.length > 0 && (
         <section className="rt-prem-sec">
           <div className="rt-prem-sec-h" style={{ borderBottomColor: accentColor, color: secondaryColor }}>
-            LEADERSHIP &amp; BOARD ADVISORY
+            LEADERSHIP &amp; ACTIVITIES
           </div>
           {leadership.map(l => (
             <SimpleEntry key={l.id} title={l.role} subtitle={l.org} description={l.description} />
@@ -120,11 +113,11 @@ export default function PremiumCorporateTemplate({
         </section>
       )}
 
-      {/* Strategic Engagements / Projects */}
+      {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-prem-sec">
           <div className="rt-prem-sec-h" style={{ borderBottomColor: accentColor, color: secondaryColor }}>
-            STRATEGIC INITIATIVES
+            PROJECTS
           </div>
           {projects.map(p => (
             <ProjectItem key={p.id} {...p} />
@@ -132,11 +125,11 @@ export default function PremiumCorporateTemplate({
         </section>
       )}
 
-      {/* Certifications & Honors */}
+      {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-prem-sec">
           <div className="rt-prem-sec-h" style={{ borderBottomColor: accentColor, color: secondaryColor }}>
-            CERTIFICATIONS &amp; HONORS
+            CERTIFICATIONS
           </div>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />

@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle } from './shared/TemplateHelpers'
 
 /**
  * 6. Academic CV Template
@@ -49,15 +49,15 @@ export default function AcademicCvTemplate({
       </div>
       <div className="rt-acad-rule" />
 
-      {/* Research Statement / Objective */}
+      {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">RESEARCH INTERESTS &amp; PROFILE</h2>
+          <h2 className="rt-acad-sec-h">{getSummaryTitle(career)}</h2>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
 
-      {/* Education (Top Priority for Academic CV) */}
+      {/* Education */}
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-acad-sec">
           <h2 className="rt-acad-sec-h">EDUCATION</h2>
@@ -67,20 +67,20 @@ export default function AcademicCvTemplate({
         </section>
       )}
 
-      {/* Academic / Teaching / Research Experience */}
+      {/* Experience */}
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">ACADEMIC &amp; PROFESSIONAL APPOINTMENTS</h2>
+          <h2 className="rt-acad-sec-h">EXPERIENCE</h2>
           {experience.filter(e => e.company || e.role).map(e => (
             <ExpItem key={e.id} {...e} />
           ))}
         </section>
       )}
 
-      {/* Publications / Projects */}
+      {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">RESEARCH PROJECTS &amp; PUBLICATIONS</h2>
+          <h2 className="rt-acad-sec-h">PROJECTS</h2>
           {projects.map(p => (
             <ProjectItem key={p.id} {...p} />
           ))}
@@ -90,17 +90,17 @@ export default function AcademicCvTemplate({
       {/* Workshops & Conferences */}
       {show('workshops') && workshops.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">CONFERENCES, WORKSHOPS &amp; SYMPOSIA</h2>
+          <h2 className="rt-acad-sec-h">WORKSHOPS &amp; CONFERENCES</h2>
           {workshops.map(w => (
             <SimpleEntry key={w.id} title={w.name} subtitle={w.organizer} date={w.year} />
           ))}
         </section>
       )}
 
-      {/* Honors & Grants */}
+      {/* Achievements & Honors */}
       {show('achievements') && achievements.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">HONORS, AWARDS &amp; GRANTS</h2>
+          <h2 className="rt-acad-sec-h">ACHIEVEMENTS &amp; HONORS</h2>
           {achievements.map(a => (
             <SimpleEntry key={a.id} title={a.title} description={a.description} />
           ))}
@@ -110,7 +110,7 @@ export default function AcademicCvTemplate({
       {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">FELLOWSHIPS &amp; CERTIFICATIONS</h2>
+          <h2 className="rt-acad-sec-h">CERTIFICATIONS</h2>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
           ))}
@@ -120,7 +120,7 @@ export default function AcademicCvTemplate({
       {/* Languages */}
       {show('languages') && languages.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">LANGUAGES &amp; SCHOLARLY PROFICIENCIES</h2>
+          <h2 className="rt-acad-sec-h">LANGUAGES</h2>
           <div className="rt-text">
             {languages.map(l => `${l.language}${l.proficiency ? ` (${l.proficiency})` : ''}`).join(', ')}
           </div>

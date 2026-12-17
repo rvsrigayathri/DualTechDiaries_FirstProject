@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 7. Graduate Fresher Template
@@ -25,13 +25,7 @@ export default function GraduateFresherTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
-  const allSkills = [
-    ...(skills.languages || []),
-    ...(skills.frontend || []),
-    ...(skills.backend || []),
-    ...(skills.databases || []),
-    ...(skills.tools || [])
-  ]
+  const allSkills = getAllSkills(skills, { includeSoft: false })
 
   return (
     <div className="rt-fresher" style={{ fontFamily: ff }}>
@@ -57,10 +51,12 @@ export default function GraduateFresherTemplate({
       </div>
       <div className="rt-fresher-bar" style={{ background: accentColor }} />
 
-      {/* Career Objective */}
+      {/* Career Objective / Summary */}
       {show('summary') && (career.objective || career.summary) && (
         <section className="rt-fresher-sec">
-          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>CAREER OBJECTIVE</div>
+          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>
+            {getSummaryTitle(career, { fresherFirst: true })}
+          </div>
           <div className="rt-text">{career.objective || career.summary}</div>
         </section>
       )}
@@ -75,34 +71,36 @@ export default function GraduateFresherTemplate({
         </section>
       )}
 
-      {/* Technical Skills */}
-      {show('skills') && allSkills.length > 0 && (
+      {/* Technical & Soft Skills */}
+      {show('skills') && (allSkills.length > 0 || skills.soft?.length > 0) && (
         <section className="rt-fresher-sec">
-          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>TECHNICAL &amp; SOFT SKILLS</div>
-          <div className="rt-fresher-tags">
-            {allSkills.map((s, i) => (
-              <span key={i} className="rt-fresher-tag" style={{ borderColor: accentColor }}>{s}</span>
-            ))}
-          </div>
+          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>{getSkillsTitle(skills)}</div>
+          {allSkills.length > 0 && (
+            <div className="rt-fresher-tags">
+              {allSkills.map((s, i) => (
+                <span key={i} className="rt-fresher-tag" style={{ borderColor: accentColor }}>{s}</span>
+              ))}
+            </div>
+          )}
           {skills.soft?.length > 0 && (
-            <div style={{ marginTop: 6, fontSize: 11 }}>
-              <strong>Interpersonal Skills: </strong>{skills.soft.join(', ')}
+            <div style={{ marginTop: allSkills.length > 0 ? 6 : 0, fontSize: 11 }}>
+              <strong>Soft Skills: </strong>{skills.soft.join(', ')}
             </div>
           )}
         </section>
       )}
 
-      {/* Academic / Major Projects */}
+      {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-fresher-sec">
-          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>PROJECTS &amp; ACADEMIC WORK</div>
+          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>PROJECTS</div>
           {projects.map(p => (
             <ProjectItem key={p.id} {...p} />
           ))}
         </section>
       )}
 
-      {/* Internships & Work Experience */}
+      {/* Internships & Experience */}
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-fresher-sec">
           <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>INTERNSHIPS &amp; EXPERIENCE</div>
@@ -112,20 +110,20 @@ export default function GraduateFresherTemplate({
         </section>
       )}
 
-      {/* Certifications & Trainings */}
+      {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-fresher-sec">
-          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>CERTIFICATIONS &amp; ONLINE COURSES</div>
+          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>CERTIFICATIONS</div>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
           ))}
         </section>
       )}
 
-      {/* Campus Leadership & Extracurriculars */}
+      {/* Leadership & Activities */}
       {show('leadership') && leadership.length > 0 && (
         <section className="rt-fresher-sec">
-          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>CAMPUS INVOLVEMENT &amp; LEADERSHIP</div>
+          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>LEADERSHIP &amp; ACTIVITIES</div>
           {leadership.map(l => (
             <SimpleEntry key={l.id} title={l.role} subtitle={l.org} description={l.description} />
           ))}
@@ -135,7 +133,7 @@ export default function GraduateFresherTemplate({
       {/* Achievements */}
       {show('achievements') && achievements.length > 0 && (
         <section className="rt-fresher-sec">
-          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>HONORS &amp; ACHIEVEMENTS</div>
+          <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>ACHIEVEMENTS</div>
           {achievements.map(a => (
             <SimpleEntry key={a.id} title={a.title} description={a.description} />
           ))}

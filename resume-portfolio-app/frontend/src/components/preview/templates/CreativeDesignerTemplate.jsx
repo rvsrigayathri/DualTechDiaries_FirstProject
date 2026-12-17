@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 3. Creative Designer Template
@@ -24,12 +24,7 @@ export default function CreativeDesignerTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
-  const allSkills = [
-    ...(skills.languages || []),
-    ...(skills.frontend || []),
-    ...(skills.tools || []),
-    ...(skills.soft || [])
-  ]
+  const allSkills = getAllSkills(skills)
 
   return (
     <div className="rt-creative-des" style={{ fontFamily: ff }}>
@@ -62,10 +57,10 @@ export default function CreativeDesignerTemplate({
       <div className="rt-c-des-grid">
         {/* Left Column (Work & Projects) */}
         <div className="rt-c-des-left">
-          {/* Summary */}
+          {/* Summary / Objective */}
           {show('summary') && (career.summary || career.objective) && (
             <section className="rt-c-des-sec">
-              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>ABOUT ME</h2>
+              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>{getSummaryTitle(career)}</h2>
               <div className="rt-text">{career.summary || career.objective}</div>
             </section>
           )}
@@ -80,10 +75,10 @@ export default function CreativeDesignerTemplate({
             </section>
           )}
 
-          {/* Projects / Portfolio */}
+          {/* Projects */}
           {show('projects') && projects.length > 0 && (
             <section className="rt-c-des-sec">
-              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>PORTFOLIO &amp; CREATIVE WORK</h2>
+              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>PROJECTS</h2>
               {projects.map(p => (
                 <ProjectItem key={p.id} {...p} />
               ))}
@@ -93,10 +88,10 @@ export default function CreativeDesignerTemplate({
 
         {/* Right Column (Skills & Credentials) */}
         <div className="rt-c-des-right">
-          {/* Skills / Design Toolkit */}
+          {/* Skills */}
           {show('skills') && allSkills.length > 0 && (
             <section className="rt-c-des-sec">
-              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>DESIGN TOOLKIT</h2>
+              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>{getSkillsTitle(skills)}</h2>
               <div className="rt-c-des-tags">
                 {allSkills.map((s, i) => (
                   <span key={i} className="rt-c-des-tag" style={{ borderLeftColor: accentColor }}>{s}</span>
@@ -115,10 +110,10 @@ export default function CreativeDesignerTemplate({
             </section>
           )}
 
-          {/* Certifications & Awards */}
+          {/* Certifications */}
           {show('certifications') && certifications.length > 0 && (
             <section className="rt-c-des-sec">
-              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>RECOGNITION</h2>
+              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>CERTIFICATIONS</h2>
               {certifications.map(c => (
                 <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
               ))}
@@ -128,7 +123,7 @@ export default function CreativeDesignerTemplate({
           {/* Achievements */}
           {show('achievements') && achievements.length > 0 && (
             <section className="rt-c-des-sec">
-              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>HONORS</h2>
+              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>ACHIEVEMENTS</h2>
               {achievements.map(a => (
                 <SimpleEntry key={a.id} title={a.title} description={a.description} />
               ))}
@@ -138,7 +133,13 @@ export default function CreativeDesignerTemplate({
           {/* Languages & Interests */}
           {(show('languages') || show('interests')) && (languages.length > 0 || interests.length > 0) && (
             <section className="rt-c-des-sec">
-              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>INTERESTS &amp; PASSIONS</h2>
+              <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>
+                {show('languages') && languages.length > 0 && show('interests') && interests.length > 0
+                  ? 'LANGUAGES & INTERESTS'
+                  : show('languages') && languages.length > 0
+                    ? 'LANGUAGES'
+                    : 'INTERESTS'}
+              </h2>
               {show('languages') && languages.length > 0 && (
                 <div style={{ fontSize: 11, marginBottom: 4 }}>
                   <strong>Languages: </strong>{languages.map(l => l.language).join(', ')}

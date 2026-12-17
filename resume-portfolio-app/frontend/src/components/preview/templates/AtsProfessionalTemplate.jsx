@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 1. ATS Professional Template
@@ -27,14 +27,7 @@ export default function AtsProfessionalTemplate({
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
   const contactParts = getOrderedContactItems(personal).map(c => c.text)
 
-  const skillCategories = [
-    { label: 'Technical Languages', list: skills.languages },
-    { label: 'Frontend', list: skills.frontend },
-    { label: 'Backend', list: skills.backend },
-    { label: 'Databases', list: skills.databases },
-    { label: 'Tools & Platforms', list: skills.tools },
-    { label: 'Core Competencies', list: skills.soft }
-  ].filter(c => c.list && c.list.length > 0)
+  const skillCategories = getCategorizedSkills(skills)
 
   const effAlign = (!align || align === 'auto') ? 'right' : align
   const atsHeaderStyle = !isPhotoVisible || !personal.photoUrl
@@ -73,7 +66,7 @@ export default function AtsProfessionalTemplate({
       {/* Summary */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">PROFESSIONAL SUMMARY</div>
+          <div className="rt-ats-pro-sec-title">{getSummaryTitle(career)}</div>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
@@ -101,7 +94,7 @@ export default function AtsProfessionalTemplate({
       {/* Skills */}
       {show('skills') && skillCategories.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">SKILLS &amp; EXPERTISE</div>
+          <div className="rt-ats-pro-sec-title">{getSkillsTitle(skills)}</div>
           {skillCategories.map(sc => (
             <div key={sc.label} className="rt-ats-skill-line">
               <strong>{sc.label}: </strong>{sc.list.join(', ')}
@@ -163,7 +156,13 @@ export default function AtsProfessionalTemplate({
       {/* Languages & Interests */}
       {(show('languages') || show('interests')) && (languages.length > 0 || interests.length > 0) && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">ADDITIONAL INFORMATION</div>
+          <div className="rt-ats-pro-sec-title">
+            {show('languages') && languages.length > 0 && show('interests') && interests.length > 0
+              ? 'LANGUAGES & INTERESTS'
+              : show('languages') && languages.length > 0
+                ? 'LANGUAGES'
+                : 'INTERESTS'}
+          </div>
           {show('languages') && languages.length > 0 && (
             <div className="rt-ats-skill-line">
               <strong>Languages: </strong>

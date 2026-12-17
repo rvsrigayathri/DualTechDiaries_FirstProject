@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 8. Senior Executive Template
@@ -25,11 +25,7 @@ export default function SeniorExecutiveTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Inter' ? 'Inter, sans-serif' : 'Georgia, serif'
-  const leadershipSkills = [
-    ...(skills.soft || []),
-    ...(skills.tools || []),
-    ...(skills.backend || [])
-  ]
+  const leadershipSkills = getAllSkills(skills)
 
   return (
     <div className="rt-sr-exec" style={{ fontFamily: ff }}>
@@ -55,18 +51,18 @@ export default function SeniorExecutiveTemplate({
       </header>
       <div className="rt-sr-exec-double-rule" style={{ borderColor: accentColor }} />
 
-      {/* Executive Summary */}
+      {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">EXECUTIVE SUMMARY</h2>
+          <h2 className="rt-sr-exec-sec-title">{getSummaryTitle(career)}</h2>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
 
-      {/* Core Competencies Matrix */}
+      {/* Skills */}
       {show('skills') && leadershipSkills.length > 0 && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">AREAS OF EXPERTISE</h2>
+          <h2 className="rt-sr-exec-sec-title">{getSkillsTitle(skills)}</h2>
           <div className="rt-sr-exec-grid-skills">
             {leadershipSkills.map((s, i) => (
               <div key={i} className="rt-sr-exec-skill-pill">{s}</div>
@@ -75,50 +71,50 @@ export default function SeniorExecutiveTemplate({
         </section>
       )}
 
-      {/* Career History / Executive Experience */}
+      {/* Experience */}
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">EXECUTIVE CAREER HISTORY</h2>
+          <h2 className="rt-sr-exec-sec-title">PROFESSIONAL EXPERIENCE</h2>
           {experience.filter(e => e.company || e.role).map(e => (
             <ExpItem key={e.id} {...e} accentColor={accentColor} />
           ))}
         </section>
       )}
 
-      {/* Board & Governance Leadership */}
+      {/* Leadership & Activities */}
       {show('leadership') && leadership.length > 0 && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">BOARD ROLES &amp; GOVERNANCE</h2>
+          <h2 className="rt-sr-exec-sec-title">LEADERSHIP &amp; ACTIVITIES</h2>
           {leadership.map(l => (
             <SimpleEntry key={l.id} title={l.role} subtitle={l.org} description={l.description} />
           ))}
         </section>
       )}
 
-      {/* Strategic Initiatives */}
+      {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">STRATEGIC TRANSACTIONS &amp; INITIATIVES</h2>
+          <h2 className="rt-sr-exec-sec-title">PROJECTS</h2>
           {projects.map(p => (
             <ProjectItem key={p.id} {...p} />
           ))}
         </section>
       )}
 
-      {/* Education & Credentials */}
+      {/* Education */}
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">EDUCATION &amp; ADVANCED DEGREES</h2>
+          <h2 className="rt-sr-exec-sec-title">EDUCATION</h2>
           {education.filter(e => e.degree || e.institution).map(e => (
             <EduItem key={e.id} {...e} />
           ))}
         </section>
       )}
 
-      {/* Honors & Milestones */}
+      {/* Achievements */}
       {show('achievements') && achievements.length > 0 && (
         <section className="rt-sr-exec-sec">
-          <h2 className="rt-sr-exec-sec-title">AWARDS &amp; RECOGNITIONS</h2>
+          <h2 className="rt-sr-exec-sec-title">ACHIEVEMENTS</h2>
           {achievements.map(a => (
             <SimpleEntry key={a.id} title={a.title} description={a.description} />
           ))}

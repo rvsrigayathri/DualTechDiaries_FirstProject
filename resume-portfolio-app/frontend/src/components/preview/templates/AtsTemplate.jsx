@@ -1,4 +1,4 @@
-import { ProfilePhoto, getPhotoJustify, getOrderedContactItems } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * ATS-Friendly Template — clean single-column, maximally parseable.
@@ -12,14 +12,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
   const show = (key) => !hidden.includes(key)
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : fontFamily + ', sans-serif'
 
-  const allSkills = {
-    'Programming Languages': skills.languages,
-    'Frontend': skills.frontend,
-    'Backend': skills.backend,
-    'Databases': skills.databases,
-    'Tools & Platforms': skills.tools,
-    'Soft Skills': skills.soft
-  }
+  const skillCategories = getCategorizedSkills(skills)
 
   const isPhotoVisible = showPhoto === true || settings?.showPhoto === true
   const photoShape = propShape || settings?.photoShape || 'circle'
@@ -51,7 +44,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Summary */}
       {show('summary') && (career.summary || career.objective) && (
         <>
-          <div className="rt-ats-sec-h">PROFESSIONAL SUMMARY</div>
+          <div className="rt-ats-sec-h">{getSummaryTitle(career)}</div>
           <div className="rt-text" style={{ fontSize: 11, marginBottom: 8 }}>{career.summary || career.objective}</div>
           <hr className="rt-ats-thin" />
         </>
@@ -81,12 +74,12 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       )}
 
       {/* Skills */}
-      {show('skills') && Object.values(allSkills).some(arr => arr.length > 0) && (
+      {show('skills') && skillCategories.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">TECHNICAL SKILLS</div>
-          {Object.entries(allSkills).filter(([, arr]) => arr.length > 0).map(([label, arr]) => (
+          <div className="rt-ats-sec-h">{getSkillsTitle(skills)}</div>
+          {skillCategories.map(({ label, list }) => (
             <div key={label} className="rt-ats-skill-line">
-              <strong>{label}:</strong> {arr.join(', ')}
+              <strong>{label}:</strong> {list.join(', ')}
             </div>
           ))}
           <hr className="rt-ats-thin" />
@@ -207,7 +200,13 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Languages & Interests */}
       {((show('languages') && languages.length > 0) || (show('interests') && interests.length > 0)) && (
         <>
-          <div className="rt-ats-sec-h">LANGUAGES &amp; INTERESTS</div>
+          <div className="rt-ats-sec-h">
+            {show('languages') && languages.length > 0 && show('interests') && interests.length > 0
+              ? 'LANGUAGES & INTERESTS'
+              : show('languages') && languages.length > 0
+                ? 'LANGUAGES'
+                : 'INTERESTS'}
+          </div>
           {languages.length > 0 && (
             <div className="rt-ats-skill-line">
               <strong>Languages: </strong>

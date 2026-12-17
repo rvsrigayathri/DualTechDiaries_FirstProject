@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 4. Software Developer Template
@@ -26,14 +26,7 @@ export default function SoftwareDeveloperTemplate({
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
 
-  const skillGroups = [
-    { label: 'Languages', list: skills.languages },
-    { label: 'Frontend & UI', list: skills.frontend },
-    { label: 'Backend & APIs', list: skills.backend },
-    { label: 'Databases & Storage', list: skills.databases },
-    { label: 'Cloud, DevOps & Tools', list: skills.tools },
-    { label: 'Practices & Soft Skills', list: skills.soft }
-  ].filter(g => g.list && g.list.length > 0)
+  const skillGroups = getCategorizedSkills(skills)
 
   return (
     <div className="rt-dev" style={{ fontFamily: ff }}>
@@ -71,7 +64,7 @@ export default function SoftwareDeveloperTemplate({
         <section className="rt-dev-sec">
           <div className="rt-dev-sec-title">
             <span className="rt-dev-badge" style={{ background: accentColor }}>01</span>
-            PROFILE
+            {getSummaryTitle(career)}
           </div>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
@@ -82,7 +75,7 @@ export default function SoftwareDeveloperTemplate({
         <section className="rt-dev-sec">
           <div className="rt-dev-sec-title">
             <span className="rt-dev-badge" style={{ background: accentColor }}>02</span>
-            TECHNICAL STACK
+            {getSkillsTitle(skills)}
           </div>
           <div className="rt-dev-skills-grid">
             {skillGroups.map(sg => (
@@ -104,7 +97,7 @@ export default function SoftwareDeveloperTemplate({
         <section className="rt-dev-sec">
           <div className="rt-dev-sec-title">
             <span className="rt-dev-badge" style={{ background: accentColor }}>03</span>
-            TECHNICAL PROJECTS
+            PROJECTS
           </div>
           <div className="rt-dev-proj-grid">
             {projects.map(p => (

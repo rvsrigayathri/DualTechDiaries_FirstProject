@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 9. Marketing Professional Template
@@ -24,12 +24,7 @@ export default function MarketingProfessionalTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
-  const allSkills = [
-    ...(skills.tools || []),
-    ...(skills.frontend || []),
-    ...(skills.languages || []),
-    ...(skills.soft || [])
-  ]
+  const allSkills = getAllSkills(skills)
 
   return (
     <div className="rt-marketing" style={{ fontFamily: ff }}>
@@ -58,38 +53,38 @@ export default function MarketingProfessionalTemplate({
 
       {/* Body Content */}
       <div className="rt-mkt-body">
-        {/* Marketing Summary */}
+        {/* Summary / Objective */}
         {show('summary') && (career.summary || career.objective) && (
           <section className="rt-mkt-sec">
-            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>EXECUTIVE SUMMARY</h2>
+            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>{getSummaryTitle(career)}</h2>
             <div className="rt-text">{career.summary || career.objective}</div>
           </section>
         )}
 
-        {/* Growth & Marketing Experience */}
+        {/* Experience */}
         {show('experience') && experience.some(e => e.company || e.role) && (
           <section className="rt-mkt-sec">
-            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>EXPERIENCE &amp; CAMPAIGN LEADERSHIP</h2>
+            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>PROFESSIONAL EXPERIENCE</h2>
             {experience.filter(e => e.company || e.role).map(e => (
               <ExpItem key={e.id} {...e} accentColor={accentColor} />
             ))}
           </section>
         )}
 
-        {/* Campaign & Growth Projects */}
+        {/* Projects */}
         {show('projects') && projects.length > 0 && (
           <section className="rt-mkt-sec">
-            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>CAMPAIGNS &amp; GROWTH PROJECTS</h2>
+            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>PROJECTS</h2>
             {projects.map(p => (
               <ProjectItem key={p.id} {...p} />
             ))}
           </section>
         )}
 
-        {/* Marketing Stack & Skills */}
+        {/* Skills */}
         {show('skills') && allSkills.length > 0 && (
           <section className="rt-mkt-sec">
-            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>MARKETING CHANNELS &amp; TOOLS</h2>
+            <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>{getSkillsTitle(skills)}</h2>
             <div className="rt-mkt-chips">
               {allSkills.map((s, i) => (
                 <span key={i} className="rt-mkt-chip" style={{ background: `${accentColor}18`, color: secondaryColor }}>

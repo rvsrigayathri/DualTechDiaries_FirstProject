@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 5. Data Analyst Template
@@ -25,13 +25,7 @@ export default function DataAnalystTemplate({
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
 
-  const analyticalSkills = [
-    { cat: 'Querying & Databases', list: skills.databases },
-    { cat: 'Programming & Analysis', list: skills.languages },
-    { cat: 'BI & Visualization', list: skills.tools },
-    { cat: 'Frameworks & ETL', list: skills.backend },
-    { cat: 'Communication & Soft Skills', list: skills.soft }
-  ].filter(s => s.list && s.list.length > 0)
+  const analyticalSkills = getCategorizedSkills(skills)
 
   return (
     <div className="rt-data-analyst" style={{ fontFamily: ff }}>
@@ -67,26 +61,26 @@ export default function DataAnalystTemplate({
       </div>
       <div className="rt-da-divider" style={{ background: accentColor }} />
 
-      {/* Summary / Impact Statement */}
+      {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-da-sec">
           <div className="rt-da-sec-h" style={{ color: accentColor }}>
-            EXECUTIVE DATA SUMMARY
+            {getSummaryTitle(career)}
           </div>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
 
-      {/* Core Competencies Matrix */}
+      {/* Skills Matrix */}
       {show('skills') && analyticalSkills.length > 0 && (
         <section className="rt-da-sec">
           <div className="rt-da-sec-h" style={{ color: accentColor }}>
-            TECHNICAL &amp; ANALYTICAL COMPETENCIES
+            {getSkillsTitle(skills)}
           </div>
           <div className="rt-da-skill-matrix">
             {analyticalSkills.map(as => (
-              <div key={as.cat} className="rt-da-skill-row">
-                <span className="rt-da-skill-label">{as.cat}:</span>
+              <div key={as.label} className="rt-da-skill-row">
+                <span className="rt-da-skill-label">{as.label}:</span>
                 <span className="rt-da-skill-vals">{as.list.join(', ')}</span>
               </div>
             ))}
@@ -94,11 +88,11 @@ export default function DataAnalystTemplate({
         </section>
       )}
 
-      {/* Analytics Projects */}
+      {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-da-sec">
           <div className="rt-da-sec-h" style={{ color: accentColor }}>
-            DATA &amp; BUSINESS INTELLIGENCE PROJECTS
+            PROJECTS
           </div>
           {projects.map(p => (
             <div key={p.id} className="rt-da-proj-item">
@@ -129,7 +123,7 @@ export default function DataAnalystTemplate({
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-da-sec">
           <div className="rt-da-sec-h" style={{ color: accentColor }}>
-            EDUCATION &amp; QUANTITATIVE BACKGROUND
+            EDUCATION
           </div>
           {education.filter(e => e.degree || e.institution).map(e => (
             <EduItem key={e.id} {...e} />
@@ -141,7 +135,7 @@ export default function DataAnalystTemplate({
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-da-sec">
           <div className="rt-da-sec-h" style={{ color: accentColor }}>
-            CERTIFICATIONS &amp; CREDENTIALS
+            CERTIFICATIONS
           </div>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />

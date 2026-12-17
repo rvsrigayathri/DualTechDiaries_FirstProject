@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
 
 /**
  * 10. Engineering Professional Template
@@ -25,12 +25,7 @@ export default function EngineeringProfessionalTemplate({
   const focus = photoFocus || settings?.photoFocus || 'center'
 
   const ff = fontFamily === 'Georgia' ? 'Georgia, serif' : `${fontFamily}, sans-serif`
-  const engineeringSkills = [
-    { cat: 'Engineering Software & Tools', list: skills.tools },
-    { cat: 'Programming & Analysis', list: skills.languages },
-    { cat: 'Core Technologies', list: [...(skills.frontend || []), ...(skills.backend || [])] },
-    { cat: 'Systems & Methodologies', list: skills.soft }
-  ].filter(s => s.list && s.list.length > 0)
+  const engineeringSkills = getCategorizedSkills(skills)
 
   return (
     <div className="rt-eng" style={{ fontFamily: ff }}>
@@ -57,26 +52,26 @@ export default function EngineeringProfessionalTemplate({
         </div>
       </div>
 
-      {/* Engineering Profile */}
+      {/* Profile / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-eng-sec">
           <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
-            ENGINEERING PROFILE
+            {getSummaryTitle(career)}
           </h2>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
 
-      {/* Engineering Competencies */}
+      {/* Skills */}
       {show('skills') && engineeringSkills.length > 0 && (
         <section className="rt-eng-sec">
           <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
-            TECHNICAL &amp; ENGINEERING COMPETENCIES
+            {getSkillsTitle(skills)}
           </h2>
           <div className="rt-eng-skills-list">
             {engineeringSkills.map(es => (
-              <div key={es.cat} style={{ marginBottom: 4, fontSize: 11 }}>
-                <strong style={{ color: '#1e293b' }}>{es.cat}: </strong>{es.list.join(', ')}
+              <div key={es.label} style={{ marginBottom: 4, fontSize: 11 }}>
+                <strong style={{ color: '#1e293b' }}>{es.label}: </strong>{es.list.join(', ')}
               </div>
             ))}
           </div>
@@ -87,7 +82,7 @@ export default function EngineeringProfessionalTemplate({
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-eng-sec">
           <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
-            ENGINEERING &amp; FIELD EXPERIENCE
+            PROFESSIONAL EXPERIENCE
           </h2>
           {experience.filter(e => e.company || e.role).map(e => (
             <ExpItem key={e.id} {...e} accentColor={accentColor} />
@@ -95,11 +90,11 @@ export default function EngineeringProfessionalTemplate({
         </section>
       )}
 
-      {/* Major Projects & Designs */}
+      {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-eng-sec">
           <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
-            ENGINEERING PROJECTS &amp; SPECIFICATIONS
+            PROJECTS
           </h2>
           {projects.map(p => (
             <ProjectItem key={p.id} {...p} />
@@ -111,7 +106,7 @@ export default function EngineeringProfessionalTemplate({
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-eng-sec">
           <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
-            EDUCATION &amp; ENGINEERING DEGREE
+            EDUCATION
           </h2>
           {education.filter(e => e.degree || e.institution).map(e => (
             <EduItem key={e.id} {...e} />
@@ -119,11 +114,11 @@ export default function EngineeringProfessionalTemplate({
         </section>
       )}
 
-      {/* Licensure & Certifications */}
+      {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-eng-sec">
           <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
-            LICENSURE &amp; CERTIFICATIONS
+            CERTIFICATIONS
           </h2>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />

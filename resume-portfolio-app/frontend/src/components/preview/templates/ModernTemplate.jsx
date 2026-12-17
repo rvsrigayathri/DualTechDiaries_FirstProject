@@ -4,7 +4,7 @@
  * avatar centred, sidebar scales with content.
  */
 
-import { ProfilePhoto, getPhotoJustify, ContactBlock } from './shared/TemplateHelpers'
+import { ProfilePhoto, getPhotoJustify, ContactBlock, getSummaryTitle } from './shared/TemplateHelpers'
 
 function ExpEntry({ e }) {
   const orgLine  = [e.company, e.location].filter(Boolean).join(' · ')
@@ -110,10 +110,10 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
 
       {/* ── Main content ── */}
       <div className="rt-modern-main">
-        {/* Summary */}
+        {/* Summary / Objective */}
         {show('summary') && (career.summary || career.objective) && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Summary</div>
+            <div className="rt-modern-sec-h">{getSummaryTitle(career, { upper: false })}</div>
             <div className="rt-text">{career.summary || career.objective}</div>
           </div>
         )}
