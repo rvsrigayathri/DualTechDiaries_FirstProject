@@ -47,7 +47,7 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
         {/* Modal Meta Bar */}
         <div className="template-modal-meta">
           <span><strong>Best For:</strong> {template.bestFor || 'All professions'}</span>
-          <span style={{ marginLeft: 'auto', color: 'var(--muted)', fontSize: 11.5 }}>
+          <span className="template-modal-meta-hint">
             Rendered with your live resume data
           </span>
         </div>
