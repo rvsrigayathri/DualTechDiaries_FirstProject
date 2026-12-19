@@ -32,20 +32,29 @@ export default function DashboardPage({ onNavigate, onLoadResume, onCreateNew })
 
   const handleCreateNew = () => {
     clearStoredBackendId()
-    if (onCreateNew) onCreateNew()
-    onNavigate('builder')
+    if (onCreateNew) {
+      onCreateNew()
+    } else {
+      onNavigate('builder')
+    }
   }
 
   const handleEdit = (id) => {
     setStoredBackendId(id)
-    if (onLoadResume) onLoadResume(id)
-    onNavigate('builder')
+    if (onLoadResume) {
+      onLoadResume(id)
+    } else {
+      onNavigate('builder', { id })
+    }
   }
 
   const handleDownloadPdf = (id) => {
     setStoredBackendId(id)
-    if (onLoadResume) onLoadResume(id, true) // pass preview flag
-    onNavigate('builder')
+    if (onLoadResume) {
+      onLoadResume(id, true) // pass preview flag
+    } else {
+      onNavigate('builder', { id, preview: true })
+    }
   }
 
   const handleDelete = async (id) => {

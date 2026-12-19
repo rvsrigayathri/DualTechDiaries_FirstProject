@@ -33,20 +33,43 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
       .catch(() => { setHealthError(true); setHealthLoading(false) })
   }, [])
 
+  const [loadingResume, setLoadingResume] = useState(Boolean(resumeIdToLoad))
+  const [loadError, setLoadError] = useState('')
+  const [reloadSeq, setReloadSeq] = useState(0)
+
   // ── Resume store ──────────────────────────────────────────
-  const store = useResumeStore()
+  const store = useResumeStore(resumeIdToLoad, { paused: loadingResume || Boolean(loadError) })
   const { data, saveToast, autoSaving, lastSaved, saveDraft, clearDraft, loadResume } = store
 
   // Load specific resume if requested
   useEffect(() => {
-    if (resumeIdToLoad) {
-      fetchResumeById(resumeIdToLoad)
-        .then(loaded => {
-          if (loaded) loadResume(loaded)
-        })
-        .catch(err => console.warn('Failed to load resume by ID:', err))
+    if (!resumeIdToLoad) {
+      setLoadingResume(false)
+      setLoadError('')
+      return
     }
-  }, [resumeIdToLoad])
+    let cancelled = false
+    setLoadingResume(true)
+    setLoadError('')
+    fetchResumeById(resumeIdToLoad)
+      .then(loaded => {
+        if (cancelled) return
+        if (loaded) {
+          loadResume({ ...loaded, _backendId: loaded._backendId || resumeIdToLoad })
+        } else {
+          setLoadError('Saved content for this resume could not be found.')
+        }
+      })
+      .catch(err => {
+        if (cancelled) return
+        console.warn('Failed to load resume by ID:', err)
+        setLoadError(err?.message || 'Unable to load this resume right now.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingResume(false)
+      })
+    return () => { cancelled = true }
+  }, [resumeIdToLoad, reloadSeq])
 
   // ── Validation ────────────────────────────────────────────
   const { getError, touch, touchAll, isFormValid, validationMessage } = useValidation(data)
@@ -119,6 +142,35 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
               <p>Fill in each section below — your resume preview updates live on the right.</p>
             </div>
 
+            {loadingResume && (
+              <div className="auth-callout" role="status" aria-live="polite">
+                <div className="auth-callout-title">Loading saved resume…</div>
+                <div>Fetching this resume&apos;s saved sections and template settings from the server.</div>
+              </div>
+            )}
+
+            {loadError && (
+              <div className="auth-alert auth-alert-error" role="alert" style={{ flexDirection: 'column', gap: 10 }}>
+                <div>{loadError}</div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setReloadSeq(n => n + 1)}
+                  >
+                    Retry Loading
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={onGoDashboard}
+                  >
+                    Back to Dashboard
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* 1. Personal Info */}
             <PersonalInfo
               personal={data.personal}
@@ -190,6 +242,12 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
 
         {/* ════ Right: Live Preview ════ */}
         <div className={`preview-column${mobileTab === 'form' ? ' mobile-hidden' : ''}`}>
+          {loadingResume && (
+            <div className="auth-callout" role="status" style={{ margin: '10px 12px 0' }}>
+              <div className="auth-callout-title">Loading saved resume…</div>
+              <div>Fetching this resume&apos;s exact content before rendering preview.</div>
+            </div>
+          )}
           <ResumePreview
             data={data}
             onUpdateSettings={updateSettings}

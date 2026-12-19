@@ -49,7 +49,7 @@ export async function saveResumeToBackend(resumeData) {
   const career = resumeData.career || {}
   const settings = resumeData.settings || {}
 
-  const existingId = resumeData._backendId || resumeData.id || getStoredBackendId()
+  const existingId = resumeData._backendId || resumeData.id || null
 
   const payload = {
     id: existingId || null,
@@ -79,6 +79,35 @@ export async function saveResumeToBackend(resumeData) {
   return result
 }
 
+function parseBackendProfile(data) {
+  if (!data || !data.id) return null
+  setStoredBackendId(data.id)
+  if (data.resumeJson) {
+    try {
+      const parsed = JSON.parse(data.resumeJson)
+      parsed._backendId = data.id
+      parsed.title = data.title
+      return parsed
+    } catch {
+      /* fall through to metadata reconstruction */
+    }
+  }
+  return {
+    _backendId: data.id,
+    title: data.title,
+    personal: {
+      fullName: data.fullName && data.fullName !== 'Untitled Resume' ? data.fullName : '',
+      email: data.email || ''
+    },
+    career: {
+      desiredRole: data.desiredRole || ''
+    },
+    settings: {
+      template: data.targetTemplate || 'ats_professional'
+    }
+  }
+}
+
 export async function fetchLatestResumeFromBackend() {
   const res = await fetch(`${API_BASE_URL}/api/resume/latest`, {
     headers: getAuthHeaders()
@@ -88,20 +117,7 @@ export async function fetchLatestResumeFromBackend() {
     throw new Error(`HTTP ${res.status}`)
   }
   const data = await res.json()
-  if (data && data.id) {
-    setStoredBackendId(data.id)
-  }
-  if (data.resumeJson) {
-    try {
-      const parsed = JSON.parse(data.resumeJson)
-      parsed._backendId = data.id
-      parsed.title = data.title
-      return parsed
-    } catch {
-      return null
-    }
-  }
-  return null
+  return parseBackendProfile(data)
 }
 
 export async function fetchResumeById(id) {
@@ -113,20 +129,7 @@ export async function fetchResumeById(id) {
     throw new Error(err.message || `HTTP ${res.status}`)
   }
   const data = await res.json()
-  if (data && data.id) {
-    setStoredBackendId(data.id)
-  }
-  if (data.resumeJson) {
-    try {
-      const parsed = JSON.parse(data.resumeJson)
-      parsed._backendId = data.id
-      parsed.title = data.title
-      return parsed
-    } catch {
-      return null
-    }
-  }
-  return null
+  return parseBackendProfile(data)
 }
 
 export async function fetchMyResumes() {

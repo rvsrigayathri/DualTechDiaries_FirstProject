@@ -53,21 +53,26 @@ function defaultState() {
   }
 }
 
-export function useResumeStore() {
+function mergeWithDefaults(raw = {}) {
+  const def = defaultState()
+  return {
+    ...def,
+    ...raw,
+    personal: { ...def.personal, ...(raw.personal || {}) },
+    career: { ...def.career, ...(raw.career || {}) },
+    skills: { ...def.skills, ...(raw.skills || {}) },
+    settings: { ...def.settings, ...(raw.settings || {}) }
+  }
+}
+
+export function useResumeStore(resumeIdToLoad = null, { paused = false } = {}) {
   const [data, setData] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) {
         const parsed = JSON.parse(saved)
-        // Deep merge with defaults in case new keys were added
-        const def = defaultState()
-        return {
-          ...def,
-          ...parsed,
-          settings: {
-            ...def.settings,
-            ...(parsed.settings || {})
-          }
+        if (!resumeIdToLoad || Number(parsed._backendId) === Number(resumeIdToLoad)) {
+          return mergeWithDefaults(parsed)
         }
       }
     } catch { /* ignore */ }
@@ -78,24 +83,43 @@ export function useResumeStore() {
   const [lastSaved, setLastSaved] = useState(null)
   const [autoSaving, setAutoSaving] = useState(false)
 
-  // ── Auto-save: debounced 2 s after every data change ──────
+  // ── Auto-save: debounced 2 s after every user edit ────────
   const autoSaveTimerRef = useRef(null)
   const isFirstRender = useRef(true)
+  const suppressNextAutoSaveRef = useRef(false)
+  const backendIdRef = useRef(data._backendId || resumeIdToLoad || null)
+
   useEffect(() => {
-    // Skip the very first render (data just loaded from localStorage)
+    if (paused) {
+      clearTimeout(autoSaveTimerRef.current)
+      setAutoSaving(false)
+      return
+    }
+    // Skip initial hydration or programmatic loadResume updates
     if (isFirstRender.current) { isFirstRender.current = false; return }
+    if (suppressNextAutoSaveRef.current) { suppressNextAutoSaveRef.current = false; return }
 
     clearTimeout(autoSaveTimerRef.current)
     setAutoSaving(true)
     autoSaveTimerRef.current = setTimeout(async () => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+        const snapshot = {
+          ...data,
+          _backendId: data._backendId || backendIdRef.current || resumeIdToLoad || undefined
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot))
         const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         setLastSaved(t)
         try {
-          const res = await saveResumeToBackend(data)
-          if (res?.id && data._backendId !== res.id) {
-            setData(d => ({ ...d, _backendId: res.id }))
+          const res = await saveResumeToBackend(snapshot)
+          if (res?.id) {
+            backendIdRef.current = res.id
+            const withId = { ...snapshot, _backendId: res.id }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(withId))
+            if (data._backendId !== res.id) {
+              suppressNextAutoSaveRef.current = true
+              setData(d => (d._backendId === res.id ? d : { ...d, _backendId: res.id }))
+            }
           }
         } catch { /* backend offline fallback */ }
       } catch (e) {
@@ -105,7 +129,7 @@ export function useResumeStore() {
     }, 2000)
 
     return () => clearTimeout(autoSaveTimerRef.current)
-  }, [data])
+  }, [data, paused, resumeIdToLoad])
 
   // ── Personal ──────────────────────────────────────────────
   const updatePersonal = (field, value) =>
@@ -212,16 +236,27 @@ export function useResumeStore() {
 
   // ── Persistence ───────────────────────────────────────────
   const saveDraft = async () => {
+    if (paused) return
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+      const snapshot = {
+        ...data,
+        _backendId: data._backendId || backendIdRef.current || resumeIdToLoad || undefined
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot))
       const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       setLastSaved(t)
       setSaveToast(true)
       setTimeout(() => setSaveToast(false), 3000)
       try {
-        const res = await saveResumeToBackend(data)
-        if (res?.id && data._backendId !== res.id) {
-          setData(d => ({ ...d, _backendId: res.id }))
+        const res = await saveResumeToBackend(snapshot)
+        if (res?.id) {
+          backendIdRef.current = res.id
+          const withId = { ...snapshot, _backendId: res.id }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(withId))
+          if (data._backendId !== res.id) {
+            suppressNextAutoSaveRef.current = true
+            setData(d => (d._backendId === res.id ? d : { ...d, _backendId: res.id }))
+          }
         }
       } catch { /* backend offline fallback */ }
     } catch (e) {
@@ -230,21 +265,18 @@ export function useResumeStore() {
   }
 
   const clearDraft = () => {
+    clearTimeout(autoSaveTimerRef.current)
+    backendIdRef.current = null
     localStorage.removeItem(STORAGE_KEY)
     clearStoredBackendId()
     setData(defaultState())
   }
 
   const loadResume = (loadedData) => {
-    const def = defaultState()
-    const merged = {
-      ...def,
-      ...loadedData,
-      settings: {
-        ...def.settings,
-        ...(loadedData.settings || {})
-      }
-    }
+    clearTimeout(autoSaveTimerRef.current)
+    const merged = mergeWithDefaults(loadedData)
+    backendIdRef.current = merged._backendId || resumeIdToLoad || null
+    suppressNextAutoSaveRef.current = true
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged))
     setData(merged)
   }

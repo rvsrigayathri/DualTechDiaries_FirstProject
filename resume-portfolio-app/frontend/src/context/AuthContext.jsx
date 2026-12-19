@@ -121,6 +121,8 @@ export function AuthProvider({ children }) {
   const login = async (email, password, remember = true) => {
     const data = await loginUser({ email, password })
     if (data.token && data.user) {
+      clearStoredBackendId()
+      localStorage.removeItem('resumecraft_draft_v2')
       setToken(data.token)
       setUser(data.user)
       setAuthToken(data.token, remember)
@@ -134,6 +136,8 @@ export function AuthProvider({ children }) {
   const register = async (fullName, email, password, confirmPassword) => {
     const data = await registerUser({ fullName, email, password, confirmPassword })
     if (data.token && data.user) {
+      clearStoredBackendId()
+      localStorage.removeItem('resumecraft_draft_v2')
       setToken(data.token)
       setUser(data.user)
       setAuthToken(data.token, true)

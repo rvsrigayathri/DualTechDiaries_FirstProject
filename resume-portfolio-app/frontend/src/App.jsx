@@ -29,17 +29,19 @@ function AppContent() {
     return isAuthenticated ? 'dashboard' : 'login'
   }
 
-  const [route, setRoute] = useState(getRouteFromHash)
-  const [activeResumeId, setActiveResumeId] = useState(null)
-  const [mobileTab, setMobileTab] = useState('form')
-
   // Parse resume ID from hash query params if present, e.g. #/builder?id=12
-  const checkHashParams = () => {
+  const getResumeIdFromHash = () => {
     const hash = window.location.hash || ''
     const match = hash.match(/\?id=(\d+)/)
-    if (match) {
-      setActiveResumeId(Number(match[1]))
-    }
+    return match ? Number(match[1]) : null
+  }
+
+  const [route, setRoute] = useState(getRouteFromHash)
+  const [activeResumeId, setActiveResumeId] = useState(getResumeIdFromHash)
+  const [mobileTab, setMobileTab] = useState('form')
+
+  const checkHashParams = () => {
+    setActiveResumeId(getResumeIdFromHash())
   }
 
   // Hash change listener
@@ -166,7 +168,20 @@ function AppContent() {
     return (
       <DashboardPage
         onNavigate={navigate}
-        onLoadResume={(id, preview = false) => navigate('builder', { id, preview })}
+        onLoadResume={(id, preview = false) => {
+          try {
+            const rawDraft = localStorage.getItem('resumecraft_draft_v2')
+            if (rawDraft) {
+              const parsedDraft = JSON.parse(rawDraft)
+              if (Number(parsedDraft._backendId) !== Number(id)) {
+                localStorage.removeItem('resumecraft_draft_v2')
+              }
+            }
+          } catch {
+            localStorage.removeItem('resumecraft_draft_v2')
+          }
+          navigate('builder', { id, preview })
+        }}
         onCreateNew={() => {
           clearStoredBackendId()
           setActiveResumeId(null)
@@ -180,6 +195,7 @@ function AppContent() {
   // Resume Builder route (HomePage)
   return (
     <HomePage
+      key={activeResumeId ? `resume-${activeResumeId}` : 'resume-new'}
       onGoDashboard={() => navigate('dashboard')}
       resumeIdToLoad={activeResumeId}
       initialMobileTab={mobileTab}
