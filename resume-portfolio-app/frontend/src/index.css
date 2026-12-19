@@ -2010,66 +2010,87 @@ a { color: var(--blue); text-decoration: none; }
 
 /* 22. Print styles */
 
-/* @page: suppress browser margins so no URL / date / page-number headers appear.
-   Note: Chrome/Edge still show headers unless the user unchecks "Headers and footers"
-   in the print dialog. This CSS removes the margin space they would occupy.        */
+/* A4 portrait layout with clean symmetric margins on every printed page */
 @page {
   size: A4 portrait;
-  margin: 0;
+  margin: 10mm;
 }
 
 @media print {
+  /* Reset page root so background is pure white and printable width fills A4 */
+  html,
+  body {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
   /* Hide the entire app UI; only the resume clone (direct body child) prints */
   body > *:not(#resume-print-target) { display: none !important; }
 
-  /* ── resume clone wrapper ── */
-  #resume-print-target {
+  /* ── resume clone wrapper AND .resume-page root (#resume-print-target IS .resume-page) ── */
+  #resume-print-target,
+  #resume-print-target.resume-page,
+  #resume-print-target .resume-page {
     display: block !important;
     /* Use normal flow, not fixed — so multi-page content can flow across pages */
     position: static !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: white !important;
-    overflow: visible !important;
-  }
-
-  /* ── the resume-page div inside the clone ── */
-  #resume-print-target .resume-page {
+    background: #ffffff !important;
     box-shadow: none !important;
+    border: none !important;
     border-radius: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    box-sizing: border-box !important;
     /* Let height grow with content — do NOT fix to 100vh */
     min-height: unset !important;
     page-break-inside: auto;
     overflow: visible !important;
   }
 
-  /* ── A4: give content slight breathing room on page edges ── */
-  #resume-print-target .rt-classic  { padding: 20px 24px !important; }
-  #resume-print-target .rt-ats      { padding: 18px 24px !important; }
-  #resume-print-target .rt-creative-body { padding: 16px 22px !important; }
-  #resume-print-target .rt-creative-header { padding: 16px 22px !important; }
-  #resume-print-target .rt-modern-sidebar { padding: 16px 12px !important; }
-  #resume-print-target .rt-modern-main    { padding: 16px 14px !important; }
+  /* ── A4: keep clean internal breathing room without excessive double-margin ── */
+  #resume-print-target .rt-classic,
+  #resume-print-target .rt-ats,
+  #resume-print-target .rt-ats-pro,
+  #resume-print-target .rt-dev,
+  #resume-print-target .rt-data-analyst,
+  #resume-print-target .rt-academic,
+  #resume-print-target .rt-fresher,
+  #resume-print-target .rt-sr-exec,
+  #resume-print-target .rt-eng,
+  #resume-print-target .rt-minimal,
+  #resume-print-target .rt-prem-corp {
+    padding: 6px 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
 
-  /* 12 New templates print spacing */
-  #resume-print-target .rt-ats-pro { padding: 18px 24px !important; }
-  #resume-print-target .rt-m-exec-sidebar { padding: 16px 12px !important; min-height: 100% !important; }
-  #resume-print-target .rt-m-exec-main { padding: 16px 16px !important; }
-  #resume-print-target .rt-c-des-header { padding: 14px 20px !important; }
-  #resume-print-target .rt-c-des-grid { padding: 14px 20px !important; }
-  #resume-print-target .rt-dev { padding: 16px 20px !important; }
-  #resume-print-target .rt-data-analyst { padding: 16px 22px !important; }
-  #resume-print-target .rt-academic { padding: 18px 24px !important; }
-  #resume-print-target .rt-fresher { padding: 16px 22px !important; }
-  #resume-print-target .rt-sr-exec { padding: 18px 24px !important; }
-  #resume-print-target .rt-mkt-banner { padding: 14px 20px !important; }
-  #resume-print-target .rt-mkt-body { padding: 14px 20px !important; }
-  #resume-print-target .rt-eng { padding: 16px 20px !important; }
-  #resume-print-target .rt-minimal { padding: 20px 24px !important; }
-  #resume-print-target .rt-prem-corp { padding: 18px 24px !important; }
+  #resume-print-target .rt-creative-header,
+  #resume-print-target .rt-c-des-header,
+  #resume-print-target .rt-mkt-banner {
+    padding: 14px 18px !important;
+  }
+  #resume-print-target .rt-creative-body,
+  #resume-print-target .rt-c-des-grid,
+  #resume-print-target .rt-mkt-body {
+    padding: 14px 16px !important;
+  }
+  #resume-print-target .rt-modern-sidebar,
+  #resume-print-target .rt-m-exec-sidebar {
+    padding: 16px 14px !important;
+    min-height: 100% !important;
+  }
+  #resume-print-target .rt-modern-main,
+  #resume-print-target .rt-m-exec-main {
+    padding: 14px 16px !important;
+  }
 
   /* ── Force browser to print background colors and images ── */
   * {

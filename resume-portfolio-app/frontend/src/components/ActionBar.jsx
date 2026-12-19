@@ -29,10 +29,16 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
     document.body.appendChild(clone)
 
     requestAnimationFrame(() => {
-      window.print()
-      const cleanup = () => { clone.remove(); window.removeEventListener('afterprint', cleanup) }
+      let cleaned = false
+      const cleanup = () => {
+        if (cleaned) return
+        cleaned = true
+        clone.remove()
+        window.removeEventListener('afterprint', cleanup)
+      }
       window.addEventListener('afterprint', cleanup)
-      setTimeout(cleanup, 3000)
+      window.print()
+      setTimeout(cleanup, 60000)
     })
   }
 
