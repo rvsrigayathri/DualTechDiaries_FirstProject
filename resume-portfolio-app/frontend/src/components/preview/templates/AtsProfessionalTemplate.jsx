@@ -7,7 +7,7 @@ import { ExpItem, EduItem, ProjectItem, SimpleEntry, formatDateRange, ProfilePho
  */
 export default function AtsProfessionalTemplate({
   data,
-  accentColor = '#111827',
+  accentColor = '#1e3a8a',
   fontFamily = 'Inter',
   showPhoto,
   photoShape,
@@ -43,7 +43,7 @@ export default function AtsProfessionalTemplate({
       {/* Header */}
       <div className="rt-ats-pro-header" style={atsHeaderStyle}>
         <div style={isPhotoVisible && personal.photoUrl && effAlign !== 'center' ? { flex: 1 } : undefined}>
-          {personal.fullName && <h1 className="rt-ats-pro-name">{personal.fullName}</h1>}
+          {personal.fullName && <h1 className="rt-ats-pro-name" style={{ color: accentColor }}>{personal.fullName}</h1>}
           {career.desiredRole && <div className="rt-ats-pro-role">{career.desiredRole}</div>}
           {contactParts.length > 0 && (
             <div className="rt-ats-pro-contact">
@@ -58,7 +58,7 @@ export default function AtsProfessionalTemplate({
             shape={shape}
             focus={focus}
             size={60}
-            border="2px solid #111827"
+            border={`2px solid ${accentColor}`}
           />
         )}
       </div>
@@ -66,7 +66,7 @@ export default function AtsProfessionalTemplate({
       {/* Summary */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">{getSummaryTitle(career)}</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>{getSummaryTitle(career)}</div>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
@@ -74,9 +74,9 @@ export default function AtsProfessionalTemplate({
       {/* Experience */}
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">PROFESSIONAL EXPERIENCE</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>PROFESSIONAL EXPERIENCE</div>
           {experience.filter(e => e.company || e.role).map(e => (
-            <ExpItem key={e.id} {...e} />
+            <ExpItem key={e.id} {...e} accentColor={accentColor} />
           ))}
         </section>
       )}
@@ -84,7 +84,7 @@ export default function AtsProfessionalTemplate({
       {/* Education */}
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">EDUCATION</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>EDUCATION</div>
           {education.filter(e => e.degree || e.institution).map(e => (
             <EduItem key={e.id} {...e} />
           ))}
@@ -94,7 +94,7 @@ export default function AtsProfessionalTemplate({
       {/* Skills */}
       {show('skills') && skillCategories.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">{getSkillsTitle(skills)}</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>{getSkillsTitle(skills)}</div>
           {skillCategories.map(sc => (
             <div key={sc.label} className="rt-ats-skill-line">
               <strong>{sc.label}: </strong>{sc.list.join(', ')}
@@ -106,9 +106,9 @@ export default function AtsProfessionalTemplate({
       {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">PROJECTS</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>PROJECTS</div>
           {projects.map(p => (
-            <ProjectItem key={p.id} {...p} />
+            <ProjectItem key={p.id} {...p} accentColor={accentColor} />
           ))}
         </section>
       )}
@@ -116,7 +116,7 @@ export default function AtsProfessionalTemplate({
       {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">CERTIFICATIONS</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>CERTIFICATIONS</div>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
           ))}
@@ -126,7 +126,7 @@ export default function AtsProfessionalTemplate({
       {/* Achievements */}
       {show('achievements') && achievements.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">KEY ACHIEVEMENTS</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>KEY ACHIEVEMENTS</div>
           {achievements.map(a => (
             <SimpleEntry key={a.id} title={a.title} description={a.description} />
           ))}
@@ -136,7 +136,7 @@ export default function AtsProfessionalTemplate({
       {/* Workshops */}
       {show('workshops') && workshops.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">TRAINING &amp; WORKSHOPS</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>TRAINING &amp; WORKSHOPS</div>
           {workshops.map(w => (
             <SimpleEntry key={w.id} title={w.name} subtitle={w.organizer} date={w.year} />
           ))}
@@ -146,7 +146,7 @@ export default function AtsProfessionalTemplate({
       {/* Leadership */}
       {show('leadership') && leadership.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">LEADERSHIP &amp; ACTIVITIES</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>LEADERSHIP &amp; ACTIVITIES</div>
           {leadership.map(l => (
             <SimpleEntry key={l.id} title={l.role} subtitle={l.org} description={l.description} />
           ))}
@@ -156,7 +156,7 @@ export default function AtsProfessionalTemplate({
       {/* Languages & Interests */}
       {(show('languages') || show('interests')) && (languages.length > 0 || interests.length > 0) && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>
             {show('languages') && languages.length > 0 && show('interests') && interests.length > 0
               ? 'LANGUAGES & INTERESTS'
               : show('languages') && languages.length > 0
@@ -180,7 +180,7 @@ export default function AtsProfessionalTemplate({
       {/* Volunteer */}
       {show('volunteer') && volunteer.length > 0 && (
         <section className="rt-ats-pro-sec">
-          <div className="rt-ats-pro-sec-title">VOLUNTEER SERVICE</div>
+          <div className="rt-ats-pro-sec-title" style={{ color: accentColor, borderBottomColor: accentColor }}>VOLUNTEER SERVICE</div>
           {volunteer.map(v => (
             <SimpleEntry key={v.id} title={v.role} subtitle={v.org} description={v.description} />
           ))}

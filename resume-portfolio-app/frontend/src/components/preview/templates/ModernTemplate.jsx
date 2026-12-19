@@ -113,7 +113,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Summary / Objective */}
         {show('summary') && (career.summary || career.objective) && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">{getSummaryTitle(career, { upper: false })}</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>{getSummaryTitle(career, { upper: false })}</div>
             <div className="rt-text">{career.summary || career.objective}</div>
           </div>
         )}
@@ -121,7 +121,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Education */}
         {show('education') && education.some(e => e.degree || e.institution) && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Education</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Education</div>
             {education.filter(e => e.degree || e.institution).map(e => (
               <div key={e.id} className="rt-entry">
                 <div className="rt-entry-title">
@@ -144,7 +144,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Experience */}
         {show('experience') && experience.some(e => e.company || e.role || e.description) && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Experience</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Experience</div>
             {experience.filter(e => e.company || e.role || e.description).map(e => (
               <ExpEntry key={e.id} e={e} />
             ))}
@@ -154,7 +154,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Projects */}
         {show('projects') && projects.length > 0 && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Projects</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Projects</div>
             {projects.map(p => (
               <div key={p.id} className="rt-entry">
                 <div className="rt-entry-title">
@@ -171,7 +171,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Certifications */}
         {show('certifications') && certifications.length > 0 && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Certifications</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Certifications</div>
             {certifications.map(c => (
               <div key={c.id} className="rt-entry">
                 <div className="rt-entry-title">{c.name}</div>
@@ -186,7 +186,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Achievements */}
         {show('achievements') && achievements.length > 0 && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Achievements</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Achievements</div>
             {achievements.map(a => (
               <div key={a.id} className="rt-entry">
                 <div className="rt-entry-title">{a.title}</div>
@@ -199,7 +199,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Workshops */}
         {show('workshops') && workshops && workshops.length > 0 && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Workshops &amp; Training</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Workshops &amp; Training</div>
             {workshops.map(w => (
               <div key={w.id} className="rt-entry">
                 <div className="rt-entry-title">{w.name}</div>
@@ -214,7 +214,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Leadership */}
         {show('leadership') && leadership && leadership.length > 0 && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Leadership &amp; Extracurriculars</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Leadership &amp; Extracurriculars</div>
             {leadership.map(l => (
               <div key={l.id} className="rt-entry">
                 <div className="rt-entry-title">{l.role}{l.org ? ` — ${l.org}` : ''}</div>
@@ -227,7 +227,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         {/* Volunteer */}
         {show('volunteer') && volunteer && volunteer.length > 0 && (
           <div className="rt-modern-main-sec">
-            <div className="rt-modern-sec-h">Volunteer Experience</div>
+            <div className="rt-modern-sec-h" style={{ color: accentColor, borderBottomColor: accentColor }}>Volunteer Experience</div>
             {volunteer.map(v => (
               <div key={v.id} className="rt-entry">
                 <div className="rt-entry-title">{v.role}{v.org ? ` — ${v.org}` : ''}</div>

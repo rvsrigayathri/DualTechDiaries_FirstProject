@@ -6,8 +6,8 @@ import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJusti
  */
 export default function AcademicCvTemplate({
   data,
-  accentColor = '#374151',
-  secondaryColor = '#1f2937',
+  accentColor = '#1e40af',
+  secondaryColor = '#0f172a',
   fontFamily = 'Georgia',
   showPhoto,
   photoShape,
@@ -37,22 +37,22 @@ export default function AcademicCvTemplate({
               shape={shape}
               focus={focus}
               size={64}
-              border="2px solid #9ca3af"
+              border={`2px solid ${accentColor}`}
             />
           </div>
         )}
-        {personal.fullName && <h1 className="rt-acad-name">{personal.fullName}</h1>}
+        {personal.fullName && <h1 className="rt-acad-name" style={{ color: accentColor }}>{personal.fullName}</h1>}
         {career.desiredRole && <div className="rt-acad-role">{career.desiredRole}</div>}
         <div className="rt-acad-contact">
           {getOrderedContactItems(personal).map(c => c.text).join('  •  ')}
         </div>
       </div>
-      <div className="rt-acad-rule" />
+      <div className="rt-acad-rule" style={{ borderTopColor: accentColor, borderTopWidth: 2 }} />
 
       {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">{getSummaryTitle(career)}</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>{getSummaryTitle(career)}</h2>
           <div className="rt-text">{career.summary || career.objective}</div>
         </section>
       )}
@@ -60,7 +60,7 @@ export default function AcademicCvTemplate({
       {/* Education */}
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">EDUCATION</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>EDUCATION</h2>
           {education.filter(e => e.degree || e.institution).map(e => (
             <EduItem key={e.id} {...e} />
           ))}
@@ -70,9 +70,9 @@ export default function AcademicCvTemplate({
       {/* Experience */}
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">EXPERIENCE</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>EXPERIENCE</h2>
           {experience.filter(e => e.company || e.role).map(e => (
-            <ExpItem key={e.id} {...e} />
+            <ExpItem key={e.id} {...e} accentColor={accentColor} />
           ))}
         </section>
       )}
@@ -80,9 +80,9 @@ export default function AcademicCvTemplate({
       {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">PROJECTS</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>PROJECTS</h2>
           {projects.map(p => (
-            <ProjectItem key={p.id} {...p} />
+            <ProjectItem key={p.id} {...p} accentColor={accentColor} />
           ))}
         </section>
       )}
@@ -90,7 +90,7 @@ export default function AcademicCvTemplate({
       {/* Workshops & Conferences */}
       {show('workshops') && workshops.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">WORKSHOPS &amp; CONFERENCES</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>WORKSHOPS &amp; CONFERENCES</h2>
           {workshops.map(w => (
             <SimpleEntry key={w.id} title={w.name} subtitle={w.organizer} date={w.year} />
           ))}
@@ -100,7 +100,7 @@ export default function AcademicCvTemplate({
       {/* Achievements & Honors */}
       {show('achievements') && achievements.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">ACHIEVEMENTS &amp; HONORS</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>ACHIEVEMENTS &amp; HONORS</h2>
           {achievements.map(a => (
             <SimpleEntry key={a.id} title={a.title} description={a.description} />
           ))}
@@ -110,7 +110,7 @@ export default function AcademicCvTemplate({
       {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">CERTIFICATIONS</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>CERTIFICATIONS</h2>
           {certifications.map(c => (
             <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
           ))}
@@ -120,7 +120,7 @@ export default function AcademicCvTemplate({
       {/* Languages */}
       {show('languages') && languages.length > 0 && (
         <section className="rt-acad-sec">
-          <h2 className="rt-acad-sec-h">LANGUAGES</h2>
+          <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>LANGUAGES</h2>
           <div className="rt-text">
             {languages.map(l => `${l.language}${l.proficiency ? ` (${l.proficiency})` : ''}`).join(', ')}
           </div>
@@ -133,7 +133,7 @@ export default function AcademicCvTemplate({
         sections={['skills', 'leadership', 'interests', 'volunteer']}
         renderSection={(title, content, key) => (
           <section key={key} className="rt-acad-sec">
-            <h2 className="rt-acad-sec-h">{title}</h2>
+            <h2 className="rt-acad-sec-h" style={{ color: accentColor, borderBottomColor: `${accentColor}40` }}>{title}</h2>
             {content}
           </section>
         )}

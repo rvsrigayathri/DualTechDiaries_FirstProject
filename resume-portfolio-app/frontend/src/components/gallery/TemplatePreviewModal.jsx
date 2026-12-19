@@ -9,6 +9,16 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
 
   const TemplateComponent = TEMPLATE_MAP[template.id] || TEMPLATE_MAP['ats_professional']
   const settings = resumeData?.settings || {}
+  const isCurrentActive = settings.template === template.id
+  const previewAccent = isCurrentActive
+    ? (settings.accentColor || template.accentDefault)
+    : (template.accentDefault || settings.accentColor)
+  const previewSecondary = isCurrentActive
+    ? (settings.secondaryColor || template.secondaryDefault)
+    : (template.secondaryDefault || settings.secondaryColor)
+  const previewFont = isCurrentActive
+    ? (settings.fontFamily || template.fontDefault)
+    : (template.fontDefault || settings.fontFamily)
 
   const handleApply = () => {
     onSelect(template.id)
@@ -58,9 +68,9 @@ export default function TemplatePreviewModal({ template, resumeData, isOpen, onC
             <div className={`resume-page font-${settings.fontSize || 'medium'} spacing-${settings.sectionSpacing || 'normal'}`}>
               <TemplateComponent
                 data={resumeData}
-                accentColor={settings.accentColor || template.accentDefault}
-                secondaryColor={settings.secondaryColor || template.secondaryDefault}
-                fontFamily={settings.fontFamily || template.fontDefault}
+                accentColor={previewAccent}
+                secondaryColor={previewSecondary}
+                fontFamily={previewFont}
                 fontSize={settings.fontSize || 'medium'}
                 sectionSpacing={settings.sectionSpacing || 'normal'}
                 sidebarPosition={settings.sidebarPosition || 'left'}

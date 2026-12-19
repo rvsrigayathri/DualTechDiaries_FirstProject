@@ -4,7 +4,7 @@ import { ProfilePhoto, ProjectLink, getPhotoJustify, getOrderedContactItems, get
  * ATS-Friendly Template — clean single-column, maximally parseable.
  * Improved: clearer experience layout, no null/empty renders, tighter A4 spacing.
  */
-export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', showPhoto, photoShape: propShape, photoAlign, photoFocus }) {
+export default function AtsTemplate({ data, accentColor = '#1e3a8a', fontFamily = 'Inter', showPhoto, photoShape: propShape, photoAlign, photoFocus }) {
   const { personal, career, education, skills, experience,
     projects, certifications, achievements, workshops,
     leadership, languages, interests, volunteer, settings } = data
@@ -30,21 +30,21 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
             size={64}
             shape={photoShape}
             focus={focus}
-            border="2px solid #cbd5e1"
+            border={`2px solid ${accentColor}`}
           />
         </div>
       )}
-      {personal.fullName && <div className="rt-ats-name">{personal.fullName}</div>}
+      {personal.fullName && <div className="rt-ats-name" style={{ color: accentColor }}>{personal.fullName}</div>}
       {career.desiredRole && <div className="rt-ats-role">{career.desiredRole}</div>}
       <div className="rt-ats-contact">
         {getOrderedContactItems(personal).map(c => c.text).join('  |  ')}
       </div>
-      <hr className="rt-ats-rule" />
+      <hr className="rt-ats-rule" style={{ borderTopColor: accentColor }} />
 
       {/* Summary */}
       {show('summary') && (career.summary || career.objective) && (
         <>
-          <div className="rt-ats-sec-h">{getSummaryTitle(career)}</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>{getSummaryTitle(career)}</div>
           <div className="rt-text" style={{ fontSize: 11, marginBottom: 8 }}>{career.summary || career.objective}</div>
           <hr className="rt-ats-thin" />
         </>
@@ -53,7 +53,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Education */}
       {show('education') && education.some(e => e.degree || e.institution) && (
         <>
-          <div className="rt-ats-sec-h">EDUCATION</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>EDUCATION</div>
           {education.filter(e => e.degree || e.institution).map(e => {
             const dateRange = [e.startYear, e.gradYear].filter(Boolean).join(' – ')
             return (
@@ -76,7 +76,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Skills */}
       {show('skills') && skillCategories.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">{getSkillsTitle(skills)}</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>{getSkillsTitle(skills)}</div>
           {skillCategories.map(({ label, list }) => (
             <div key={label} className="rt-ats-skill-line">
               <strong>{label}:</strong> {list.join(', ')}
@@ -89,7 +89,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Experience */}
       {show('experience') && experience.some(e => e.company || e.role || e.description) && (
         <>
-          <div className="rt-ats-sec-h">EXPERIENCE</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>EXPERIENCE</div>
           {experience.filter(e => e.company || e.role || e.description).map(e => {
             const dateRange = [e.startDate, e.current ? 'Present' : e.endDate]
               .filter(s => s && s.trim()).join(' – ')
@@ -117,13 +117,13 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">PROJECTS</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>PROJECTS</div>
           {projects.map(p => (
             <div key={p.id} style={{ marginBottom: 7 }}>
               <div className="rt-ats-entry-title">
                 <span>{p.title}</span>
               </div>
-              <ProjectLink link={p.link} accentColor="#1d4ed8" />
+              <ProjectLink link={p.link} accentColor={accentColor} />
               {p.tech && <div className="rt-ats-entry-sub"><span>Tech: {p.tech}</span></div>}
               {p.description && <div className="rt-ats-entry-desc">{p.description}</div>}
             </div>
@@ -135,7 +135,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">CERTIFICATIONS</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>CERTIFICATIONS</div>
           {certifications.map(c => (
             <div key={c.id} style={{ marginBottom: 5 }}>
               <div className="rt-ats-entry-title">
@@ -152,7 +152,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Achievements */}
       {show('achievements') && achievements.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">ACHIEVEMENTS</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>ACHIEVEMENTS</div>
           {achievements.map(a => (
             <div key={a.id} style={{ marginBottom: 5 }}>
               <div style={{ fontSize: 11.5, fontWeight: 700 }}>{a.title}</div>
@@ -166,7 +166,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Workshops */}
       {show('workshops') && workshops.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">WORKSHOPS &amp; TRAINING</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>WORKSHOPS &amp; TRAINING</div>
           {workshops.map(w => (
             <div key={w.id} style={{ marginBottom: 4 }}>
               <div className="rt-ats-entry-title">
@@ -183,7 +183,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Leadership */}
       {show('leadership') && leadership.length > 0 && (
         <>
-          <div className="rt-ats-sec-h">LEADERSHIP &amp; EXTRACURRICULARS</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>LEADERSHIP &amp; EXTRACURRICULARS</div>
           {leadership.map(l => (
             <div key={l.id} style={{ marginBottom: 5 }}>
               <div className="rt-ats-entry-title">
@@ -200,7 +200,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {/* Languages & Interests */}
       {((show('languages') && languages.length > 0) || (show('interests') && interests.length > 0)) && (
         <>
-          <div className="rt-ats-sec-h">
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>
             {show('languages') && languages.length > 0 && show('interests') && interests.length > 0
               ? 'LANGUAGES & INTERESTS'
               : show('languages') && languages.length > 0
@@ -225,7 +225,7 @@ export default function AtsTemplate({ data, accentColor, fontFamily = 'Inter', s
       {show('volunteer') && volunteer.length > 0 && (
         <>
           <hr className="rt-ats-thin" />
-          <div className="rt-ats-sec-h">VOLUNTEER EXPERIENCE</div>
+          <div className="rt-ats-sec-h" style={{ color: accentColor }}>VOLUNTEER EXPERIENCE</div>
           {volunteer.map(v => (
             <div key={v.id} style={{ marginBottom: 5 }}>
               <div className="rt-ats-entry-title">

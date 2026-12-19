@@ -42,8 +42,8 @@ export const TEMPLATES = [
     description: 'Ultra-clean single-column format optimized for applicant tracking algorithms.',
     bestFor: 'Corporate job portals, Fortune 500 applications, online job boards',
     features: ['100% Machine Parseable', 'Clean Typography', 'Tabular Alignment'],
-    accentDefault: '#111827',
-    secondaryDefault: '#374151',
+    accentDefault: '#1e3a8a',
+    secondaryDefault: '#0f172a',
     fontDefault: 'Inter',
     component: AtsProfessionalTemplate,
     badge: '100% ATS Safe'
@@ -117,8 +117,8 @@ export const TEMPLATES = [
     description: 'Formal serif styling dedicated to research, publications, conferences & degrees.',
     bestFor: 'Ph.D. Researchers, Professors, Lecturers, Fellows, Scientists',
     features: ['Academic Chronology', 'Publications & Grants', 'Refined Serif Editorial'],
-    accentDefault: '#374151',
-    secondaryDefault: '#1f2937',
+    accentDefault: '#1e40af',
+    secondaryDefault: '#0f172a',
     fontDefault: 'Georgia',
     component: AcademicCvTemplate,
     badge: 'Academic Standard'

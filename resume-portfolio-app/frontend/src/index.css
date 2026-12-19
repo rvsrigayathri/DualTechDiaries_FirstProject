@@ -2199,10 +2199,7 @@ a { color: var(--blue); text-decoration: none; }
   .rt-modern-name, .rt-m-exec-side-name  { color: #fff !important; }
   .rt-modern-contact-item, .rt-m-exec-side-item { color: rgba(255,255,255,0.9) !important; }
   .rt-modern-stag, .rt-m-exec-tag    { color: rgba(255,255,255,0.95) !important; }
-  .rt-modern-sec-h   { color: #1a2c5b !important; }
 
-  .rt-ats-name, .rt-ats-pro-name  { color: #111 !important; }
-  .rt-ats-sec-h, .rt-ats-pro-sec-title { color: #111 !important; }
   .rt-ats-entry-title { color: #111 !important; font-weight: 700 !important; }
   .rt-ats-entry-sub { color: #111827 !important; font-weight: 700 !important; }
   .rt-ats-role, .rt-ats-contact { color: #1e293b !important; }

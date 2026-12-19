@@ -41,7 +41,7 @@ export default function MinimalistTemplate({
           />
         )}
         <div style={{ flex: 1 }}>
-          {personal.fullName && <h1 className="rt-min-name">{personal.fullName}</h1>}
+          {personal.fullName && <h1 className="rt-min-name" style={{ color: accentColor }}>{personal.fullName}</h1>}
           {career.desiredRole && <div className="rt-min-role">{career.desiredRole}</div>}
           <div className="rt-min-contact">
             {getOrderedContactItems(personal).map(c => c.text).join('  /  ')}
@@ -52,7 +52,7 @@ export default function MinimalistTemplate({
       {/* Summary / Objective */}
       {show('summary') && (career.summary || career.objective) && (
         <section className="rt-min-row">
-          <div className="rt-min-label">{getSummaryTitle(career, { upper: false })}</div>
+          <div className="rt-min-label" style={{ color: accentColor }}>{getSummaryTitle(career, { upper: false })}</div>
           <div className="rt-min-content rt-text">{career.summary || career.objective}</div>
         </section>
       )}
@@ -60,10 +60,10 @@ export default function MinimalistTemplate({
       {/* Experience */}
       {show('experience') && experience.some(e => e.company || e.role) && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Experience</div>
+          <div className="rt-min-label" style={{ color: accentColor }}>Experience</div>
           <div className="rt-min-content">
             {experience.filter(e => e.company || e.role).map(e => (
-              <ExpItem key={e.id} {...e} />
+              <ExpItem key={e.id} {...e} accentColor={accentColor} />
             ))}
           </div>
         </section>
@@ -72,10 +72,10 @@ export default function MinimalistTemplate({
       {/* Projects */}
       {show('projects') && projects.length > 0 && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Projects</div>
+          <div className="rt-min-label" style={{ color: accentColor }}>Projects</div>
           <div className="rt-min-content">
             {projects.map(p => (
-              <ProjectItem key={p.id} {...p} />
+              <ProjectItem key={p.id} {...p} accentColor={accentColor} />
             ))}
           </div>
         </section>
@@ -84,7 +84,7 @@ export default function MinimalistTemplate({
       {/* Skills */}
       {show('skills') && allSkills.length > 0 && (
         <section className="rt-min-row">
-          <div className="rt-min-label">{getSkillsTitle(skills, { upper: false })}</div>
+          <div className="rt-min-label" style={{ color: accentColor }}>{getSkillsTitle(skills, { upper: false })}</div>
           <div className="rt-min-content rt-text">
             {allSkills.join('  •  ')}
           </div>
@@ -94,7 +94,7 @@ export default function MinimalistTemplate({
       {/* Education */}
       {show('education') && education.some(e => e.degree || e.institution) && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Education</div>
+          <div className="rt-min-label" style={{ color: accentColor }}>Education</div>
           <div className="rt-min-content">
             {education.filter(e => e.degree || e.institution).map(e => (
               <EduItem key={e.id} {...e} />
@@ -106,7 +106,7 @@ export default function MinimalistTemplate({
       {/* Certifications */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-min-row">
-          <div className="rt-min-label">Certifications</div>
+          <div className="rt-min-label" style={{ color: accentColor }}>Certifications</div>
           <div className="rt-min-content">
             {certifications.map(c => (
               <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
@@ -122,7 +122,7 @@ export default function MinimalistTemplate({
         sections={['achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer']}
         renderSection={(title, content, key) => (
           <section key={key} className="rt-min-row">
-            <div className="rt-min-label">{title}</div>
+            <div className="rt-min-label" style={{ color: accentColor }}>{title}</div>
             <div className="rt-min-content">{content}</div>
           </section>
         )}

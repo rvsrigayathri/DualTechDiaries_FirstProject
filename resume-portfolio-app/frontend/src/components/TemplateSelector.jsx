@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import SectionHeader from './ui/SectionHeader'
-import { TEMPLATES, TEMPLATE_CATEGORIES } from '../registry/templateRegistry'
+import { TEMPLATES, TEMPLATE_CATEGORIES, getTemplateById } from '../registry/templateRegistry'
 import { recommendTemplates } from '../utils/templateRecommender'
 import TemplatePreviewModal from './gallery/TemplatePreviewModal'
 
@@ -45,7 +45,11 @@ export default function TemplateSelector({ settings, onUpdateSettings, resumeDat
   }, [activeCategory, searchQuery])
 
   const handleSelect = (templateId) => {
+    const tmpl = getTemplateById(templateId)
     onUpdateSettings('template', templateId)
+    if (tmpl?.accentDefault) onUpdateSettings('accentColor', tmpl.accentDefault)
+    if (tmpl?.secondaryDefault) onUpdateSettings('secondaryColor', tmpl.secondaryDefault)
+    if (tmpl?.fontDefault) onUpdateSettings('fontFamily', tmpl.fontDefault)
     // On mobile, scroll to preview tab
     const previewEl = document.getElementById('section-preview')
     if (previewEl && window.innerWidth <= 1100) {
