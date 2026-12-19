@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { TEMPLATE_MAP, getTemplateById } from '../../registry/templateRegistry'
 
 const PRIMARY_COLORS = [
@@ -56,19 +57,62 @@ const ALL_SECTIONS = [
   { key: 'volunteer',       label: 'Volunteer' }
 ]
 
-export default function ResumePreview({ data, onUpdateSettings }) {
+export default function ResumePreview({
+  data,
+  onUpdateSettings,
+  previewOnly = false,
+  defaultControlsOpen = true,
+  onEditResume
+}) {
   const settings = data?.settings || {}
   const templateId = settings.template || 'ats_professional'
   const Template = TEMPLATE_MAP[templateId] || TEMPLATE_MAP['ats_professional']
   const hidden = settings.hiddenSections || []
+
+  const [controlsOpen, setControlsOpen] = useState(defaultControlsOpen)
+  useEffect(() => {
+    setControlsOpen(defaultControlsOpen)
+  }, [defaultControlsOpen])
 
   const curTmplMeta = getTemplateById(templateId)
   const isAts = curTmplMeta?.isAts
 
   return (
     <div className="preview-panel" id="section-preview">
-      {/* ── Customization Controls Toolbar ── */}
-      <div className="preview-controls">
+      {/* ── Active Template Indicator & View Controls Bar ── */}
+      <div className="preview-template-banner">
+        <div className="preview-banner-info">
+          <span className="preview-tmpl-title">
+            Active: <strong>{curTmplMeta?.label || templateId}</strong>
+          </span>
+          {isAts && <span className="rec-ats-pill">ATS-Friendly</span>}
+          <span className="preview-tmpl-cat">
+            ({curTmplMeta?.category || 'General'})
+          </span>
+        </div>
+        <div className="preview-banner-actions">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs"
+            onClick={() => setControlsOpen(v => !v)}
+          >
+            {controlsOpen ? '▲ Hide Customize' : '🎨 Customize'}
+          </button>
+          {previewOnly && onEditResume && (
+            <button
+              type="button"
+              className="btn btn-primary btn-xs"
+              onClick={onEditResume}
+            >
+              ✏️ Edit Resume
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Customization Controls Toolbar (collapsible so complete resume stays visible) ── */}
+      {controlsOpen && (
+        <div className="preview-controls">
         {/* Row 1: Primary + Secondary Colors & Font */}
         <div className="preview-controls-row">
           <span className="preview-controls-label">Primary</span>
@@ -267,18 +311,8 @@ export default function ResumePreview({ data, onUpdateSettings }) {
             })}
           </div>
         </div>
-      </div>
-
-      {/* ── Active Template Indicator Bar ── */}
-      <div className="preview-template-banner">
-        <span className="preview-tmpl-title">
-          Active: <strong>{curTmplMeta?.label || templateId}</strong>
-        </span>
-        {isAts && <span className="rec-ats-pill" style={{ marginLeft: 8 }}>ATS-Friendly</span>}
-        <span className="preview-tmpl-cat" style={{ marginLeft: 'auto' }}>
-          Category: {curTmplMeta?.category || 'General'}
-        </span>
-      </div>
+        </div>
+      )}
 
       {/* ── Live Resume Page ── */}
       {/* id="resume-page-source" is cloned by ActionBar for PDF printing */}

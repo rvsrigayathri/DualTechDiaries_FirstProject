@@ -21,7 +21,7 @@ const SECTION_IDS = [
   'experience', 'additional', 'templates', 'preview'
 ]
 
-export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileTab }) {
+export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileTab, initialPreviewOnly = false }) {
   // ── Backend health ────────────────────────────────────────
   const [healthStatus, setHealthStatus] = useState('')
   const [healthLoading, setHealthLoading] = useState(true)
@@ -88,16 +88,29 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
     }
   }
 
+  // ── Mobile preview tab (shown on screens ≤ 1100px) & Full Preview mode ───────
+  const [previewOnly, setPreviewOnly] = useState(initialPreviewOnly)
+  const [mobileTab, setMobileTab] = useState(initialMobileTab || (initialPreviewOnly ? 'preview' : 'form'))
+
+  useEffect(() => {
+    setPreviewOnly(initialPreviewOnly)
+    if (initialPreviewOnly) setMobileTab('preview')
+  }, [initialPreviewOnly])
+
+  useEffect(() => {
+    if (initialMobileTab) setMobileTab(initialMobileTab)
+  }, [initialMobileTab])
+
   const handleEdit = () => {
     setActiveSection('personal')
-    // On mobile: switch back to form tab when "Edit" is clicked
+    setPreviewOnly(false)
     setMobileTab('form')
+    if (window.location.hash.includes('mode=preview')) {
+      const cleanHash = window.location.hash.replace(/[?&]mode=preview/, '')
+      window.history.replaceState(null, '', cleanHash || '#/builder')
+    }
     formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }
-
-  // ── Mobile preview tab (shown on screens ≤ 1100px) ───────
-  // 'form' | 'preview'
-  const [mobileTab, setMobileTab] = useState(initialMobileTab || 'form')
 
   // ── Settings shorthand ────────────────────────────────────
   const updateSettings = (field, value) => store.updateSettings(field, value)
@@ -109,25 +122,27 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
       onGoDashboard={onGoDashboard}
       healthProps={{ status: healthStatus, loading: healthLoading, error: healthError }}
     >
-      {/* ── Mobile tab switcher (hidden on wide screens via CSS) ── */}
-      <div className="mobile-tab-bar">
-        <button
-          className={`mobile-tab${mobileTab === 'form' ? ' active' : ''}`}
-          onClick={() => setMobileTab('form')}
-          type="button"
-        >
-          ✏️ Edit Form
-        </button>
-        <button
-          className={`mobile-tab${mobileTab === 'preview' ? ' active' : ''}`}
-          onClick={() => setMobileTab('preview')}
-          type="button"
-        >
-          👁 Preview
-        </button>
-      </div>
+      {/* ── Mobile tab switcher (hidden on wide screens or in full-resume preview-only view) ── */}
+      {!previewOnly && (
+        <div className="mobile-tab-bar">
+          <button
+            className={`mobile-tab${mobileTab === 'form' ? ' active' : ''}`}
+            onClick={() => setMobileTab('form')}
+            type="button"
+          >
+            ✏️ Edit Form
+          </button>
+          <button
+            className={`mobile-tab${mobileTab === 'preview' ? ' active' : ''}`}
+            onClick={() => setMobileTab('preview')}
+            type="button"
+          >
+            👁 Preview
+          </button>
+        </div>
+      )}
 
-      <div className="builder-columns">
+      <div className={`builder-columns${previewOnly ? ' preview-only' : ''}`}>
 
         {/* ════ Left: Form column ════ */}
         <div
@@ -251,6 +266,9 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
           <ResumePreview
             data={data}
             onUpdateSettings={updateSettings}
+            previewOnly={previewOnly}
+            defaultControlsOpen={!previewOnly}
+            onEditResume={handleEdit}
           />
         </div>
 

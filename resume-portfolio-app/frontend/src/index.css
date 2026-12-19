@@ -780,6 +780,9 @@ a { color: var(--blue); text-decoration: none; }
   flex-direction: column;
   gap: 10px;
   background: var(--surface);
+  max-height: 44vh;
+  overflow-y: auto;
+  flex-shrink: 0;
 }
 .preview-controls-row {
   display: flex;
@@ -1115,14 +1118,56 @@ a { color: var(--blue); text-decoration: none; }
 /* Preview active template banner */
 .preview-template-banner {
   padding: 8px 16px;
-  background: var(--bg);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 12px;
+  flex-shrink: 0;
+}
+.preview-banner-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preview-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 .preview-tmpl-title strong { color: var(--navy); }
 .preview-tmpl-cat { color: var(--muted); font-size: 11px; }
+
+/* Full-resume view mode (when opening Download PDF directly from Dashboard) */
+.builder-columns.preview-only {
+  grid-template-columns: 1fr;
+}
+.builder-columns.preview-only > .form-column {
+  display: none;
+}
+.builder-columns.preview-only > .preview-column {
+  position: static;
+  height: auto;
+  min-height: calc(100vh - 64px);
+  overflow: visible;
+  border-left: none;
+  padding-bottom: 88px;
+}
+.builder-columns.preview-only .preview-panel {
+  overflow: visible;
+}
+.builder-columns.preview-only .preview-scroll {
+  overflow: visible;
+  padding: 24px 16px;
+}
+.builder-columns.preview-only .resume-page {
+  max-width: 740px;
+}
 
 /* ── Recommendations Box ── */
 .recommendations-box {
@@ -1862,22 +1907,28 @@ a { color: var(--blue); text-decoration: none; }
 }
 .mobile-tab:hover:not(.active) { color: var(--text); }
 
-/* mobile-hidden hides either column when the other tab is selected */
-.mobile-hidden { display: none !important; }
-
 @media (max-width: 1100px) {
+  /* mobile-hidden only applies on stacked screens ≤ 1100px */
+  .mobile-hidden { display: none !important; }
   .mobile-tab-bar {
     display: flex;
   }
   .builder-columns {
     grid-template-columns: 1fr;
   }
-  /* Preview column: visible only when its tab is active (mobile-hidden removed) */
+  /* Preview column: full scrollable height so the entire resume is viewable on mobile */
   .preview-column {
-    height: calc(100vh - var(--topbar-h, 0px) - 48px - 60px);
+    height: auto;
+    min-height: calc(100vh - var(--topbar-h, 0px) - 110px);
     position: static;
     border-left: none;
     border-top: 1px solid var(--border);
+    overflow: visible;
+    padding-bottom: 84px;
+  }
+  .preview-panel,
+  .preview-scroll {
+    overflow: visible;
   }
 }
 

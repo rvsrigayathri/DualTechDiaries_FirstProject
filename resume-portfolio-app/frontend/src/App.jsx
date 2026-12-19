@@ -29,19 +29,24 @@ function AppContent() {
     return isAuthenticated ? 'dashboard' : 'login'
   }
 
-  // Parse resume ID from hash query params if present, e.g. #/builder?id=12
+  // Parse resume ID & preview mode from hash query params if present, e.g. #/builder?id=12&mode=preview
   const getResumeIdFromHash = () => {
     const hash = window.location.hash || ''
     const match = hash.match(/\?id=(\d+)/)
     return match ? Number(match[1]) : null
   }
+  const getPreviewModeFromHash = () => /[?&]mode=preview/.test(window.location.hash || '')
 
   const [route, setRoute] = useState(getRouteFromHash)
   const [activeResumeId, setActiveResumeId] = useState(getResumeIdFromHash)
-  const [mobileTab, setMobileTab] = useState('form')
+  const [previewMode, setPreviewMode] = useState(getPreviewModeFromHash)
+  const [mobileTab, setMobileTab] = useState(() => (getPreviewModeFromHash() ? 'preview' : 'form'))
 
   const checkHashParams = () => {
     setActiveResumeId(getResumeIdFromHash())
+    const isPreview = getPreviewModeFromHash()
+    setPreviewMode(isPreview)
+    if (isPreview) setMobileTab('preview')
   }
 
   // Hash change listener
@@ -58,19 +63,18 @@ function AppContent() {
   // Navigation helper
   const navigate = (destination, params = {}) => {
     if (destination === 'builder') {
+      const isPreview = Boolean(params.preview)
+      setPreviewMode(isPreview)
       if (params.id) {
         setActiveResumeId(params.id)
-        window.location.hash = `#/builder?id=${params.id}`
+        window.location.hash = `#/builder?id=${params.id}${isPreview ? '&mode=preview' : ''}`
       } else {
         setActiveResumeId(null)
         window.location.hash = '#/builder'
       }
-      if (params.preview) {
-        setMobileTab('preview')
-      } else {
-        setMobileTab('form')
-      }
+      setMobileTab(isPreview ? 'preview' : 'form')
     } else {
+      setPreviewMode(false)
       window.location.hash = `#/${destination}`
     }
     setRoute(destination)
@@ -199,6 +203,7 @@ function AppContent() {
       onGoDashboard={() => navigate('dashboard')}
       resumeIdToLoad={activeResumeId}
       initialMobileTab={mobileTab}
+      initialPreviewOnly={previewMode}
     />
   )
 }
