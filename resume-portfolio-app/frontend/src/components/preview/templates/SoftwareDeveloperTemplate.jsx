@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, ProjectLink, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, ProjectLink, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 4. Software Developer Template
@@ -140,7 +140,7 @@ export default function SoftwareDeveloperTemplate({
         </section>
       )}
 
-      {/* ── Certifications & Achievements ── */}
+      {/* ── Certifications ── */}
       {show('certifications') && certifications.length > 0 && (
         <section className="rt-dev-sec">
           <div className="rt-dev-sec-title">
@@ -152,6 +152,23 @@ export default function SoftwareDeveloperTemplate({
           ))}
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        sections={['achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer']}
+        renderSection={(title, content, key, idx) => (
+          <section key={key} className="rt-dev-sec">
+            <div className="rt-dev-sec-title">
+              <span className="rt-dev-badge" style={{ background: accentColor }}>
+                {String(idx + 7).padStart(2, '0')}
+              </span>
+              {title}
+            </div>
+            {content}
+          </section>
+        )}
+      />
     </div>
   )
 }

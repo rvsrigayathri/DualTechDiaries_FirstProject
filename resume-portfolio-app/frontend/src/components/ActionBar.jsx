@@ -11,7 +11,8 @@
  *   isValid    – boolean (enable/disable PDF)
  *   validationMessage – string | null (explanation when disabled)
  */
-export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast, autoSaving, lastSaved, isValid, validationMessage }) {
+export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast, autoSaving, lastSaved, isValid, validationMessage, isLoading = false }) {
+  const canDownload = isValid && !isLoading
   const handlePrint = () => {
     onSave()  // persist before printing
 
@@ -97,10 +98,10 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
         <button
           type="button"
           className="btn btn-primary btn-action-download"
-          disabled={!isValid}
-          onClick={isValid ? handlePrint : undefined}
-          title={isValid ? 'Print or Save as PDF' : (validationMessage || 'Fill in name and valid email first')}
-          aria-disabled={!isValid}
+          disabled={!canDownload}
+          onClick={canDownload ? handlePrint : undefined}
+          title={isLoading ? 'Loading resume contents…' : canDownload ? 'Print or Save as PDF' : (validationMessage || 'Fill in name and valid email first')}
+          aria-disabled={!canDownload}
         >
           📄 Download PDF
         </button>

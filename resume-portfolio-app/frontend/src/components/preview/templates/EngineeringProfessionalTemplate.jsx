@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 10. Engineering Professional Template
@@ -125,6 +125,20 @@ export default function EngineeringProfessionalTemplate({
           ))}
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        sections={['achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer']}
+        renderSection={(title, content, key) => (
+          <section key={key} className="rt-eng-sec">
+            <h2 className="rt-eng-sec-h" style={{ color: secondaryColor }}>
+              {title}
+            </h2>
+            {content}
+          </section>
+        )}
+      />
     </div>
   )
 }

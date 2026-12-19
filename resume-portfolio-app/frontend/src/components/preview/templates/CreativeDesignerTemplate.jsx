@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 3. Creative Designer Template
@@ -150,6 +150,18 @@ export default function CreativeDesignerTemplate({
               )}
             </section>
           )}
+
+          <ResumeAdditionalSections
+            data={data}
+            show={show}
+            sections={['workshops', 'leadership', 'volunteer']}
+            renderSection={(title, content, key) => (
+              <section key={key} className="rt-c-des-sec">
+                <h2 className="rt-c-des-sec-title" style={{ color: accentColor }}>{title}</h2>
+                {content}
+              </section>
+            )}
+          />
         </div>
       </div>
     </div>

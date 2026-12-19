@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 7. Graduate Fresher Template
@@ -139,6 +139,18 @@ export default function GraduateFresherTemplate({
           ))}
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        sections={['workshops', 'languages', 'interests', 'volunteer']}
+        renderSection={(title, content, key) => (
+          <section key={key} className="rt-fresher-sec">
+            <div className="rt-fresher-sec-h" style={{ color: secondaryColor }}>{title}</div>
+            {content}
+          </section>
+        )}
+      />
     </div>
   )
 }

@@ -2207,12 +2207,9 @@ a { color: var(--blue); text-decoration: none; }
   .rt-ats-entry-sub { color: #111827 !important; font-weight: 700 !important; }
   .rt-ats-role, .rt-ats-contact { color: #1e293b !important; }
 
-  /* ── Allow sections and entries to break across pages naturally ── */
+  /* ── Allow multi-page sections to break between entries without clipping; keep headings & individual entries intact ── */
   .rt-section,
-  .rt-entry,
-  .rt-exp-entry,
   .rt-modern-main-sec,
-  .rt-ats-sec-h,
   .rt-ats-pro-sec,
   .rt-m-exec-sec,
   .rt-c-des-sec,
@@ -2223,9 +2220,38 @@ a { color: var(--blue); text-decoration: none; }
   .rt-sr-exec-sec,
   .rt-mkt-sec,
   .rt-eng-sec,
-  .rt-min-row,
-  .rt-prem-sec,
-  .rt-creative-body > div { page-break-inside: avoid; }
+  .rt-prem-sec {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+
+  .rt-section-title,
+  .rt-modern-sec-h,
+  .rt-creative-sec-h,
+  .rt-ats-sec-h,
+  .rt-ats-pro-sec-title,
+  .rt-m-exec-sec-title,
+  .rt-c-des-sec-title,
+  .rt-dev-sec-title,
+  .rt-da-sec-h,
+  .rt-acad-sec-h,
+  .rt-fresher-sec-h,
+  .rt-sr-exec-sec-title,
+  .rt-mkt-sec-h,
+  .rt-eng-sec-h,
+  .rt-prem-sec-h {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .rt-entry,
+  .rt-exp-entry,
+  .rt-dev-proj-card,
+  .rt-da-proj-item,
+  .rt-min-row {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
 
   /* ── Sidebars must stretch full height when multi-page ── */
   .rt-modern, .rt-modern-exec { min-height: 100% !important; }

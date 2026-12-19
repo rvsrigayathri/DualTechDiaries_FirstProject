@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 2. Modern Executive Template
@@ -173,6 +173,20 @@ export default function ModernExecutiveTemplate({
             ))}
           </section>
         )}
+
+        <ResumeAdditionalSections
+          data={data}
+          show={show}
+          sections={['workshops', 'interests', 'volunteer']}
+          renderSection={(title, content, key) => (
+            <section key={key} className="rt-m-exec-sec">
+              <h2 className="rt-m-exec-sec-title" style={{ color: accentColor, borderColor: accentColor }}>
+                {title}
+              </h2>
+              {content}
+            </section>
+          )}
+        />
       </main>
     </div>
   )

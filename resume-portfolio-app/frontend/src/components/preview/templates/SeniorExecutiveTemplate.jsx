@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 8. Senior Executive Template
@@ -120,6 +120,18 @@ export default function SeniorExecutiveTemplate({
           ))}
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        sections={['certifications', 'workshops', 'languages', 'interests', 'volunteer']}
+        renderSection={(title, content, key) => (
+          <section key={key} className="rt-sr-exec-sec">
+            <h2 className="rt-sr-exec-sec-title">{title}</h2>
+            {content}
+          </section>
+        )}
+      />
     </div>
   )
 }

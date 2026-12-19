@@ -285,6 +285,7 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
         lastSaved={lastSaved}
         isValid={isFormValid}
         validationMessage={validationMessage}
+        isLoading={loadingResume}
       />
     </Layout>
   )

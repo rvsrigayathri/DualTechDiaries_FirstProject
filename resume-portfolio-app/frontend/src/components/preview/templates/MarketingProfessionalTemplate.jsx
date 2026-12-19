@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getAllSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 9. Marketing Professional Template
@@ -115,6 +115,18 @@ export default function MarketingProfessionalTemplate({
             </div>
           )}
         </div>
+
+        <ResumeAdditionalSections
+          data={data}
+          show={show}
+          sections={['achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer']}
+          renderSection={(title, content, key) => (
+            <section key={key} className="rt-mkt-sec">
+              <h2 className="rt-mkt-sec-h" style={{ color: secondaryColor }}>{title}</h2>
+              {content}
+            </section>
+          )}
+        />
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, ProjectLink, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, ProjectLink, SimpleEntry, ProfilePhoto, getPhotoRowStyle, ContactBlock, getSummaryTitle, getCategorizedSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 5. Data Analyst Template
@@ -142,6 +142,20 @@ export default function DataAnalystTemplate({
           ))}
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        sections={['achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer']}
+        renderSection={(title, content, key) => (
+          <section key={key} className="rt-da-sec">
+            <div className="rt-da-sec-h" style={{ color: accentColor }}>
+              {title}
+            </div>
+            {content}
+          </section>
+        )}
+      />
     </div>
   )
 }

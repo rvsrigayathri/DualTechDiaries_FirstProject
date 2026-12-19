@@ -66,7 +66,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         <ContactBlock personal={personal} layout="sidebar" itemClassName="rt-modern-contact-item" />
 
         {/* Technical Skills */}
-        {allSkills.length > 0 && (
+        {show('skills') && allSkills.length > 0 && (
           <>
             <div className="rt-modern-sec-title">Technical Skills</div>
             <div>
@@ -78,7 +78,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         )}
 
         {/* Soft Skills */}
-        {skills.soft.length > 0 && (
+        {show('skills') && skills.soft.length > 0 && (
           <>
             <div className="rt-modern-sec-title">Soft Skills</div>
             {skills.soft.map((s, i) => (
@@ -88,7 +88,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         )}
 
         {/* Languages (spoken) */}
-        {data.languages && data.languages.length > 0 && (
+        {show('languages') && data.languages && data.languages.length > 0 && (
           <>
             <div className="rt-modern-sec-title">Languages</div>
             {data.languages.map(l => (
@@ -100,7 +100,7 @@ export default function ModernTemplate({ data, accentColor = '#2457d6', fontFami
         )}
 
         {/* Interests */}
-        {data.interests && data.interests.length > 0 && (
+        {show('interests') && data.interests && data.interests.length > 0 && (
           <>
             <div className="rt-modern-sec-title">Interests</div>
             <div className="rt-modern-contact-item">{data.interests.join(', ')}</div>

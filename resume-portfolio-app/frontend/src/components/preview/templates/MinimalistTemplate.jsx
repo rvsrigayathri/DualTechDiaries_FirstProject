@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoRowStyle, getOrderedContactItems, getSummaryTitle, getAllSkills, getSkillsTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 11. Minimalist Template
@@ -114,6 +114,19 @@ export default function MinimalistTemplate({
           </div>
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        upper={false}
+        sections={['achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer']}
+        renderSection={(title, content, key) => (
+          <section key={key} className="rt-min-row">
+            <div className="rt-min-label">{title}</div>
+            <div className="rt-min-content">{content}</div>
+          </section>
+        )}
+      />
     </div>
   )
 }

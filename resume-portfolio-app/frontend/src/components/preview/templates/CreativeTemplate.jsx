@@ -155,17 +155,19 @@ export default function CreativeTemplate({ data, accentColor = '#2457d6', fontFa
               </div>
             )}
 
-            {show('skills') && allSkills.length > 0 && (
+            {show('skills') && (allSkills.length > 0 || skills.soft.length > 0) && (
               <div style={{ marginBottom: 14 }}>
-                <SecH>Technical Skills</SecH>
-                <div className="rt-tags">
-                  {allSkills.map((s, i) => (
-                    <span key={i} className="rt-tag" style={{ background: accentColor + '18' }}>{s}</span>
-                  ))}
-                </div>
+                <SecH>{allSkills.length > 0 ? 'Technical Skills' : 'Soft Skills'}</SecH>
+                {allSkills.length > 0 && (
+                  <div className="rt-tags">
+                    {allSkills.map((s, i) => (
+                      <span key={i} className="rt-tag" style={{ background: accentColor + '18' }}>{s}</span>
+                    ))}
+                  </div>
+                )}
                 {skills.soft.length > 0 && (
-                  <div className="rt-text" style={{ marginTop: 6 }}>
-                    <strong>Soft: </strong>{skills.soft.join(', ')}
+                  <div className="rt-text" style={{ marginTop: allSkills.length > 0 ? 6 : 0 }}>
+                    <strong>Soft Skills: </strong>{skills.soft.join(', ')}
                   </div>
                 )}
               </div>

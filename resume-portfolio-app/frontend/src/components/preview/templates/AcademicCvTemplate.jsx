@@ -1,4 +1,4 @@
-import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle } from './shared/TemplateHelpers'
+import { ExpItem, EduItem, ProjectItem, SimpleEntry, ProfilePhoto, getPhotoJustify, getOrderedContactItems, getSummaryTitle, ResumeAdditionalSections } from './shared/TemplateHelpers'
 
 /**
  * 6. Academic CV Template
@@ -126,6 +126,18 @@ export default function AcademicCvTemplate({
           </div>
         </section>
       )}
+
+      <ResumeAdditionalSections
+        data={data}
+        show={show}
+        sections={['skills', 'leadership', 'interests', 'volunteer']}
+        renderSection={(title, content, key) => (
+          <section key={key} className="rt-acad-sec">
+            <h2 className="rt-acad-sec-h">{title}</h2>
+            {content}
+          </section>
+        )}
+      />
     </div>
   )
 }

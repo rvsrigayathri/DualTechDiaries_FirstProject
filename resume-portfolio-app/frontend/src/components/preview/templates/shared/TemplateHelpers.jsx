@@ -485,3 +485,121 @@ export function ProfilePhoto({
     </div>
   )
 }
+
+/**
+ * Renders any user-populated optional/additional resume sections (Skills, Certifications,
+ * Achievements, Workshops, Leadership, Languages, Interests, Volunteer) using the
+ * host template's exact section layout so no entered user content is ever dropped.
+ */
+export function ResumeAdditionalSections({
+  data,
+  show,
+  sections = ['skills', 'certifications', 'achievements', 'workshops', 'leadership', 'languages', 'interests', 'volunteer'],
+  upper = true,
+  renderSection
+}) {
+  if (!renderSection) return null
+
+  const {
+    skills = {},
+    certifications = [],
+    achievements = [],
+    workshops = [],
+    leadership = [],
+    languages = [],
+    interests = [],
+    volunteer = []
+  } = data || {}
+
+  const fmt = (title) => (upper ? title.toUpperCase() : title)
+  const skillCategories = getCategorizedSkills(skills)
+  const items = []
+
+  if (sections.includes('skills') && show('skills') && skillCategories.length > 0) {
+    items.push({
+      key: 'skills',
+      title: getSkillsTitle(skills, { upper }),
+      content: (
+        <div>
+          {skillCategories.map(sc => (
+            <div key={sc.label} className="rt-ats-skill-line">
+              <strong>{sc.label}: </strong>{sc.list.join(', ')}
+            </div>
+          ))}
+        </div>
+      )
+    })
+  }
+
+  if (sections.includes('certifications') && show('certifications') && certifications.length > 0) {
+    items.push({
+      key: 'certifications',
+      title: fmt('Certifications'),
+      content: certifications.map(c => (
+        <SimpleEntry key={c.id} title={c.name} subtitle={c.issuer} date={c.year} />
+      ))
+    })
+  }
+
+  if (sections.includes('achievements') && show('achievements') && achievements.length > 0) {
+    items.push({
+      key: 'achievements',
+      title: fmt('Achievements'),
+      content: achievements.map(a => (
+        <SimpleEntry key={a.id} title={a.title} description={a.description} />
+      ))
+    })
+  }
+
+  if (sections.includes('workshops') && show('workshops') && workshops.length > 0) {
+    items.push({
+      key: 'workshops',
+      title: fmt('Workshops & Training'),
+      content: workshops.map(w => (
+        <SimpleEntry key={w.id} title={w.name} subtitle={w.organizer} date={w.year} />
+      ))
+    })
+  }
+
+  if (sections.includes('leadership') && show('leadership') && leadership.length > 0) {
+    items.push({
+      key: 'leadership',
+      title: fmt('Leadership & Activities'),
+      content: leadership.map(l => (
+        <SimpleEntry key={l.id} title={l.role} subtitle={l.org} description={l.description} />
+      ))
+    })
+  }
+
+  if (sections.includes('languages') && show('languages') && languages.length > 0) {
+    items.push({
+      key: 'languages',
+      title: fmt('Languages'),
+      content: (
+        <div className="rt-text">
+          {languages.map(l => `${l.language}${l.proficiency ? ` (${l.proficiency})` : ''}`).join(' · ')}
+        </div>
+      )
+    })
+  }
+
+  if (sections.includes('interests') && show('interests') && interests.length > 0) {
+    items.push({
+      key: 'interests',
+      title: fmt('Interests'),
+      content: <div className="rt-text">{interests.join(' · ')}</div>
+    })
+  }
+
+  if (sections.includes('volunteer') && show('volunteer') && volunteer.length > 0) {
+    items.push({
+      key: 'volunteer',
+      title: fmt('Volunteer Experience'),
+      content: volunteer.map(v => (
+        <SimpleEntry key={v.id} title={v.role} subtitle={v.org} description={v.description} />
+      ))
+    })
+  }
+
+  return items.map((item, idx) => renderSection(item.title, item.content, item.key, idx))
+}
