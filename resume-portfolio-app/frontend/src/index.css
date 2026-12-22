@@ -321,6 +321,12 @@ a { color: var(--blue); text-decoration: none; }
   margin-bottom: 6px;
 }
 .field label .required { color: var(--error); margin-left: 2px; }
+.field label .field-optional {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 3px;
+}
 .field input,
 .field textarea,
 .field select {

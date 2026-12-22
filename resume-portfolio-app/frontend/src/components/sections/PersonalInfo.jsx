@@ -169,31 +169,25 @@ export default function PersonalInfo({
 
         {/* Social links */}
         <div className="section-divider">
-          <span className="section-divider-label">Online Profiles (Optional)</span>
+          <span className="section-divider-label">Online Profiles</span>
           <div className="section-divider-line" />
         </div>
 
         <div className="grid-2">
           <div className="field">
-            <label>
-              LinkedIn URL <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
-            </label>
+            <label>LinkedIn URL</label>
             <input
-              type="text"
-              inputMode="url"
-              value={personal.linkedin || ''}
+              type="url"
+              value={personal.linkedin}
               onChange={e => onChange('linkedin', e.target.value)}
               placeholder="linkedin.com/in/sri"
             />
           </div>
           <div className="field">
-            <label>
-              GitHub URL <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
-            </label>
+            <label>GitHub URL</label>
             <input
-              type="text"
-              inputMode="url"
-              value={personal.github || ''}
+              type="url"
+              value={personal.github}
               onChange={e => onChange('github', e.target.value)}
               placeholder="github.com/sri"
             />
@@ -202,18 +196,17 @@ export default function PersonalInfo({
 
         <div className="field">
           <label>
-            Portfolio / Website URL <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
+            Portfolio / Website URL{' '}
+            <span className="field-optional">(optional)</span>
           </label>
           <input
             type="text"
             inputMode="url"
             value={personal.portfolio || ''}
             onChange={e => onChange('portfolio', e.target.value)}
-            placeholder="Optional — e.g. https://sri.dev (leave blank if none)"
+            placeholder="Optional — e.g. https://sri.dev"
           />
-          <div className="field-hint">
-            Leave blank if you don&apos;t have a portfolio or website — nothing will appear on your resume.
-          </div>
+          <div className="field-hint">Leave blank if you do not have a website — it will be omitted from your resume.</div>
         </div>
 
       </div>
