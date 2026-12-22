@@ -988,6 +988,228 @@ a { color: var(--blue); text-decoration: none; }
   letter-spacing: 0.05em;
 }
 
+/* Programming Language Multi-Select Picker */
+.lang-picker-card {
+  margin-top: 10px;
+  border: 1.5px solid #dbe4f3;
+  border-radius: var(--radius-md);
+  background: #f8faff;
+  overflow: hidden;
+}
+.lang-picker-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #eef4ff;
+  border-bottom: 1px solid #dbe4f3;
+}
+.lang-picker-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lang-picker-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.lang-picker-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+  background: #ffffff;
+  border: 1px solid var(--mid-blue);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.lang-picker-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lang-picker-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lang-picker-search {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text);
+  outline: none;
+}
+.lang-picker-search:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.08);
+}
+.lang-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.lang-sector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lang-sector-tab {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+.lang-sector-tab:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.lang-sector-tab.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.lang-sectors-list {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+.lang-sector-block {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.lang-sector-header {
+  margin-bottom: 8px;
+}
+.lang-sector-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.lang-sector-subtitle {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.lang-group-block {
+  margin-top: 8px;
+}
+.lang-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+.lang-group-note {
+  font-size: 10.5px;
+  font-style: italic;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.lang-options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lang-options-detailed {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.lang-option-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: all var(--transition);
+  max-width: 100%;
+}
+.lang-option-btn.detailed {
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  width: 100%;
+}
+.lang-option-btn:hover {
+  border-color: var(--blue);
+  background: #f0f5ff;
+}
+.lang-option-btn.selected {
+  border-color: var(--blue);
+  background: var(--light-blue);
+  color: var(--navy);
+  font-weight: 600;
+}
+.lang-option-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lang-option-check {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.lang-option-name {
+  overflow-wrap: anywhere;
+}
+.lang-option-desc {
+  font-size: 11px;
+  font-weight: 400;
+  color: #475569;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.lang-picker-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  background: #ffffff;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 640px) {
+  .lang-picker-search {
+    font-size: 16px;
+  }
+  .lang-sectors-list {
+    max-height: 300px;
+  }
+}
+
 /* 18. Page header (form column top) */
 .page-header {
   margin-bottom: 24px;

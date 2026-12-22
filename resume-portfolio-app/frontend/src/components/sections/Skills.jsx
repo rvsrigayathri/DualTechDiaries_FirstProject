@@ -1,5 +1,6 @@
 import SectionHeader from '../ui/SectionHeader'
 import TagInput from '../ui/TagInput'
+import ProgrammingLanguagePicker from '../ui/ProgrammingLanguagePicker'
 
 const SKILL_CATEGORIES = [
   { key: 'languages',  label: '💻 Programming Languages', placeholder: 'Java, Python, C++…' },
@@ -31,6 +32,13 @@ export default function Skills({ skills, onAdd, onRemove }) {
                 onRemove={(i) => onRemove(cat.key, i)}
                 placeholder={cat.placeholder}
               />
+              {cat.key === 'languages' && (
+                <ProgrammingLanguagePicker
+                  selected={skills.languages || []}
+                  onAdd={(lang) => onAdd('languages', lang)}
+                  onRemove={(i) => onRemove('languages', i)}
+                />
+              )}
             </div>
           ))}
         </div>
