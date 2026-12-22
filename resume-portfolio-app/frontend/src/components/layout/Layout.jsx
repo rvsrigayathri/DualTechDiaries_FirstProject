@@ -6,12 +6,22 @@ import TopBar from './TopBar'
  * Root layout shell.
  * Props:
  *   activeSection  – string
+ *   activePage     – 1 | 2
  *   onNavigate     – (id: string) => void
+ *   onPageChange   – (page: 1 | 2) => void
  *   onGoDashboard  – () => void
  *   healthProps    – { status, loading, error }
  *   children       – main content
  */
-export default function Layout({ activeSection, onNavigate, onGoDashboard, healthProps, children }) {
+export default function Layout({
+  activeSection,
+  activePage = 1,
+  onNavigate,
+  onPageChange,
+  onGoDashboard,
+  healthProps,
+  children
+}) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
@@ -26,7 +36,9 @@ export default function Layout({ activeSection, onNavigate, onGoDashboard, healt
       <div className={mobileOpen ? 'sidebar mobile-open' : ''}>
         <SideNav
           activeSection={activeSection}
+          activePage={activePage}
           onNavigate={(id) => { onNavigate(id); setMobileOpen(false) }}
+          onPageChange={(page) => { onPageChange?.(page); setMobileOpen(false) }}
           onGoDashboard={onGoDashboard}
           healthProps={healthProps}
         />

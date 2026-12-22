@@ -16,10 +16,7 @@ import AdditionalSections from '../components/sections/AdditionalSections'
 import TemplateSelector from '../components/TemplateSelector'
 import ResumePreview from '../components/preview/ResumePreview'
 
-const SECTION_IDS = [
-  'personal', 'career', 'education', 'skills',
-  'experience', 'additional', 'templates', 'preview'
-]
+const PAGE_2_SECTIONS = new Set(['additional', 'templates', 'preview'])
 
 export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileTab, initialPreviewOnly = false }) {
   // ── Backend health ────────────────────────────────────────
@@ -74,18 +71,23 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
   // ── Validation ────────────────────────────────────────────
   const { getError, touch, touchAll, isFormValid, validationMessage } = useValidation(data)
 
-  // ── Active section (sidebar navigation) ──────────────────
-  const [activeSection, setActiveSection] = useState('personal')
+  // ── Active page (1 = Core Info, 2 = Extras & Design) & active section ──
+  const [activePage, setActivePage] = useState(initialPreviewOnly ? 2 : 1)
+  const [activeSection, setActiveSection] = useState(initialPreviewOnly ? 'preview' : 'personal')
   const formRef = useRef(null)
 
-  const navigateTo = (sectionId) => {
-    setActiveSection(sectionId)
-    const el = document.getElementById(`section-${sectionId}`)
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    } else {
-      formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-    }
+  const scrollToSection = (sectionId) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`section-${sectionId}`)
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } else {
+          formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      })
+    })
   }
 
   // ── Mobile preview tab (shown on screens ≤ 1100px) & Full Preview mode ───────
@@ -94,14 +96,50 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
 
   useEffect(() => {
     setPreviewOnly(initialPreviewOnly)
-    if (initialPreviewOnly) setMobileTab('preview')
+    if (initialPreviewOnly) {
+      setActivePage(2)
+      setActiveSection('preview')
+      setMobileTab('preview')
+    }
   }, [initialPreviewOnly])
 
   useEffect(() => {
     if (initialMobileTab) setMobileTab(initialMobileTab)
   }, [initialMobileTab])
 
+  const goToPage = (pageNumber) => {
+    const nextPage = pageNumber === 2 ? 2 : 1
+    setPreviewOnly(false)
+    setActivePage(nextPage)
+    setActiveSection(nextPage === 2 ? 'additional' : 'personal')
+    setMobileTab('form')
+    if (window.location.hash.includes('mode=preview')) {
+      const cleanHash = window.location.hash.replace(/[?&]mode=preview/, '')
+      window.history.replaceState(null, '', cleanHash || '#/builder')
+    }
+    requestAnimationFrame(() => {
+      formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    })
+  }
+
+  const navigateTo = (sectionId) => {
+    const targetPage = PAGE_2_SECTIONS.has(sectionId) ? 2 : 1
+    if (previewOnly && sectionId !== 'preview') {
+      setPreviewOnly(false)
+    }
+    setActivePage(targetPage)
+    setActiveSection(sectionId)
+    if (targetPage === 2) {
+      setMobileTab(sectionId === 'preview' ? 'preview' : 'form')
+    } else {
+      setMobileTab('form')
+    }
+    scrollToSection(sectionId)
+  }
+
   const handleEdit = () => {
+    setActivePage(1)
     setActiveSection('personal')
     setPreviewOnly(false)
     setMobileTab('form')
@@ -109,52 +147,99 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
       const cleanHash = window.location.hash.replace(/[?&]mode=preview/, '')
       window.history.replaceState(null, '', cleanHash || '#/builder')
     }
-    formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+    requestAnimationFrame(() => {
+      formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    })
   }
 
   // ── Settings shorthand ────────────────────────────────────
   const updateSettings = (field, value) => store.updateSettings(field, value)
 
+  const columnsClass = previewOnly
+    ? 'builder-columns preview-only'
+    : activePage === 1
+      ? 'builder-columns page-one-layout'
+      : 'builder-columns page-two-layout'
+
   return (
     <Layout
       activeSection={activeSection}
+      activePage={activePage}
       onNavigate={navigateTo}
+      onPageChange={goToPage}
       onGoDashboard={onGoDashboard}
       healthProps={{ status: healthStatus, loading: healthLoading, error: healthError }}
     >
-      {/* ── Mobile tab switcher (hidden on wide screens or in full-resume preview-only view) ── */}
+      {/* ── Top 2-Page Stepper Bar ── */}
       {!previewOnly && (
+        <div className="builder-page-bar" role="navigation" aria-label="Resume Builder Pages">
+          <button
+            type="button"
+            className={`builder-page-step${activePage === 1 ? ' active' : ''}`}
+            onClick={() => goToPage(1)}
+          >
+            <span className="builder-page-num">Page 1</span>
+            <span className="builder-page-meta">
+              <strong>Core Info</strong>
+              <small>Personal, Career, Education, Skills, Experience</small>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`builder-page-step${activePage === 2 ? ' active' : ''}`}
+            onClick={() => goToPage(2)}
+          >
+            <span className="builder-page-num">Page 2</span>
+            <span className="builder-page-meta">
+              <strong>Extras &amp; Design</strong>
+              <small>Additional Sections, Templates &amp; Live Preview</small>
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* ── Mobile tab switcher (Page 2 only on screens ≤ 1100px) ── */}
+      {!previewOnly && activePage === 2 && (
         <div className="mobile-tab-bar">
           <button
             className={`mobile-tab${mobileTab === 'form' ? ' active' : ''}`}
             onClick={() => setMobileTab('form')}
             type="button"
           >
-            ✏️ Edit Form
+            ➕ Extras &amp; Templates
           </button>
           <button
             className={`mobile-tab${mobileTab === 'preview' ? ' active' : ''}`}
             onClick={() => setMobileTab('preview')}
             type="button"
           >
-            👁 Preview
+            👁 Live Preview &amp; PDF
           </button>
         </div>
       )}
 
-      <div className={`builder-columns${previewOnly ? ' preview-only' : ''}`}>
+      <div className={columnsClass}>
 
         {/* ════ Left: Form column ════ */}
         <div
-          className={`form-column${mobileTab === 'preview' ? ' mobile-hidden' : ''}`}
+          className={`form-column${activePage === 2 && mobileTab === 'preview' ? ' mobile-hidden' : ''}`}
           ref={formRef}
         >
           <div className="form-column-inner">
 
             {/* Page header */}
             <div className="page-header">
-              <h1>Build Your Resume</h1>
-              <p>Fill in each section below — your resume preview updates live on the right.</p>
+              <div className="page-header-top">
+                <span className="page-step-badge">Page {activePage} of 2</span>
+                <h1>{activePage === 1 ? 'Core Resume Information' : 'Extras, Templates & Live Preview'}</h1>
+              </div>
+              <p>
+                {activePage === 1
+                  ? 'Step 1: Complete your Personal Info, Career Objective, Education, Technical Skills, and Experience.'
+                  : 'Step 2: Add optional Additional Sections, pick a Resume Template, and review or download your PDF.'}
+              </p>
             </div>
 
             {loadingResume && (
@@ -186,68 +271,111 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
               </div>
             )}
 
-            {/* 1. Personal Info */}
-            <PersonalInfo
-              personal={data.personal}
-              onChange={(field, value) => store.updatePersonal(field, value)}
-              getError={getError}
-              onTouch={touch}
-              photoShape={data.settings?.photoShape || 'circle'}
-              onShapeChange={(shape) => updateSettings('photoShape', shape)}
-            />
+            {activePage === 1 ? (
+              <>
+                {/* 1. Personal Info */}
+                <PersonalInfo
+                  personal={data.personal}
+                  onChange={(field, value) => store.updatePersonal(field, value)}
+                  getError={getError}
+                  onTouch={touch}
+                  photoShape={data.settings?.photoShape || 'circle'}
+                  onShapeChange={(shape) => updateSettings('photoShape', shape)}
+                />
 
-            {/* 2. Career Objective */}
-            <CareerObjective
-              career={data.career}
-              onChange={(field, value) => store.updateCareer(field, value)}
-            />
+                {/* 2. Career Objective */}
+                <CareerObjective
+                  career={data.career}
+                  onChange={(field, value) => store.updateCareer(field, value)}
+                />
 
-            {/* 3. Education */}
-            <Education
-              education={data.education}
-              onAdd={store.addEducation}
-              onUpdate={store.updateEducation}
-              onRemove={store.removeEducation}
-            />
+                {/* 3. Education */}
+                <Education
+                  education={data.education}
+                  onAdd={store.addEducation}
+                  onUpdate={store.updateEducation}
+                  onRemove={store.removeEducation}
+                />
 
-            {/* 4. Skills */}
-            <Skills
-              skills={data.skills}
-              onAdd={store.addSkill}
-              onRemove={store.removeSkill}
-            />
+                {/* 4. Skills */}
+                <Skills
+                  skills={data.skills}
+                  onAdd={store.addSkill}
+                  onRemove={store.removeSkill}
+                />
 
-            {/* 5. Experience */}
-            <Experience
-              experience={data.experience}
-              onAdd={store.addExperience}
-              onUpdate={store.updateExperience}
-              onRemove={store.removeExperience}
-            />
+                {/* 5. Experience */}
+                <Experience
+                  experience={data.experience}
+                  onAdd={store.addExperience}
+                  onUpdate={store.updateExperience}
+                  onRemove={store.removeExperience}
+                />
 
-            {/* 6. Additional Sections */}
-            <AdditionalSections
-              projects={data.projects}
-              certifications={data.certifications}
-              achievements={data.achievements}
-              workshops={data.workshops}
-              leadership={data.leadership}
-              languages={data.languages}
-              interests={data.interests}
-              volunteer={data.volunteer}
-              addItem={store.addArrayItem}
-              updateItem={store.updateArrayItem}
-              removeItem={store.removeArrayItem}
-              addInterest={store.addInterest}
-              removeInterest={store.removeInterest}
-            />
+                {/* Page 1 → Page 2 Footer Navigation */}
+                <div className="builder-page-footer">
+                  <div className="builder-page-footer-info">
+                    <strong>Finished Core Info?</strong>
+                    <span>Continue to Page 2 for Additional Sections, Resume Templates &amp; Live Preview.</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => goToPage(2)}
+                  >
+                    Next: Page 2 (Extras &amp; Design) →
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* 6. Additional Sections */}
+                <AdditionalSections
+                  projects={data.projects}
+                  certifications={data.certifications}
+                  achievements={data.achievements}
+                  workshops={data.workshops}
+                  leadership={data.leadership}
+                  languages={data.languages}
+                  interests={data.interests}
+                  volunteer={data.volunteer}
+                  addItem={store.addArrayItem}
+                  updateItem={store.updateArrayItem}
+                  removeItem={store.removeArrayItem}
+                  addInterest={store.addInterest}
+                  removeInterest={store.removeInterest}
+                />
 
-            {/* 7. Template Selector */}
-            <TemplateSelector
-              settings={data.settings}
-              onUpdateSettings={updateSettings}
-              resumeData={data}
-            />
+                {/* 7. Template Selector */}
+                <TemplateSelector
+                  settings={data.settings}
+                  onUpdateSettings={updateSettings}
+                  resumeData={data}
+                />
+
+                {/* Page 2 Footer Navigation */}
+                <div className="builder-page-footer">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => goToPage(1)}
+                  >
+                    ← Back to Page 1 (Core Info)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setPreviewOnly(true)
+                      setActiveSection('preview')
+                      setMobileTab('preview')
+                    }}
+                  >
+                    👁 Focus Full Live Preview
+                  </button>
+                </div>
+              </>
+            )}
 
             {/* Bottom spacer for action bar */}
             <div style={{ height: 20 }} />
@@ -255,8 +383,11 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
           </div>
         </div>
 
-        {/* ════ Right: Live Preview ════ */}
-        <div className={`preview-column${mobileTab === 'form' ? ' mobile-hidden' : ''}`}>
+        {/* ════ Right: Live Preview (kept mounted on Page 1 off-screen so ActionBar PDF export always works) ════ */}
+        <div
+          className={`preview-column${activePage === 2 && mobileTab === 'form' ? ' mobile-hidden' : ''}`}
+          aria-hidden={activePage === 1 && !previewOnly}
+        >
           {loadingResume && (
             <div className="auth-callout" role="status" style={{ margin: '10px 12px 0' }}>
               <div className="auth-callout-title">Loading saved resume…</div>

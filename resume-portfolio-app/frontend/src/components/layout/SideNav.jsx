@@ -1,19 +1,40 @@
-import { useState } from 'react'
-import HealthStatus from '../HealthStatus'
 import { useAuth } from '../../context/AuthContext'
 
-const NAV_ITEMS = [
-  { id: 'personal',      icon: '👤', label: 'Personal Info' },
-  { id: 'career',        icon: '🎯', label: 'Career Objective' },
-  { id: 'education',     icon: '🎓', label: 'Education' },
-  { id: 'skills',        icon: '⚡', label: 'Technical Skills' },
-  { id: 'experience',    icon: '💼', label: 'Experience' },
-  { id: 'additional',    icon: '➕', label: 'Additional Sections' },
-  { id: 'templates',     icon: '🎨', label: 'Resume Templates' },
-  { id: 'preview',       icon: '👁', label: 'Live Preview' },
+export const BUILDER_PAGES = [
+  {
+    page: 1,
+    shortTitle: 'Page 1',
+    title: 'Core Info',
+    description: 'Personal, Career, Education, Skills, Experience',
+    items: [
+      { id: 'personal',   icon: '👤', label: 'Personal Info' },
+      { id: 'career',     icon: '🎯', label: 'Career Objective' },
+      { id: 'education',  icon: '🎓', label: 'Education' },
+      { id: 'skills',     icon: '⚡', label: 'Technical Skills' },
+      { id: 'experience', icon: '💼', label: 'Experience' },
+    ]
+  },
+  {
+    page: 2,
+    shortTitle: 'Page 2',
+    title: 'Extras & Design',
+    description: 'Additional Sections, Templates & Live Preview',
+    items: [
+      { id: 'additional', icon: '➕', label: 'Additional Sections' },
+      { id: 'templates',  icon: '🎨', label: 'Resume Templates' },
+      { id: 'preview',    icon: '👁', label: 'Live Preview' },
+    ]
+  }
 ]
 
-export default function SideNav({ activeSection, onNavigate, onGoDashboard, healthProps }) {
+export default function SideNav({
+  activeSection,
+  activePage = 1,
+  onNavigate,
+  onPageChange,
+  onGoDashboard,
+  healthProps
+}) {
   const { user, logout } = useAuth()
 
   return (
@@ -35,20 +56,55 @@ export default function SideNav({ activeSection, onNavigate, onGoDashboard, heal
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="sidebar-nav">
+      {/* Navigation split into Page 1 & Page 2 */}
+      <nav className="sidebar-nav" aria-label="Resume Builder Sections">
         <div className="sidebar-nav-label">Sections</div>
-        {NAV_ITEMS.map(item => (
-          <button
-            key={item.id}
-            type="button"
-            className={`nav-item${activeSection === item.id ? ' active' : ''}`}
-            onClick={() => onNavigate(item.id)}
-          >
-            <span className="nav-item-icon">{item.icon}</span>
-            {item.label}
-          </button>
-        ))}
+
+        <div className="sidebar-page-tabs" role="tablist" aria-label="Builder pages">
+          {BUILDER_PAGES.map(group => (
+            <button
+              key={group.page}
+              type="button"
+              role="tab"
+              aria-selected={activePage === group.page}
+              className={`sidebar-page-tab${activePage === group.page ? ' active' : ''}`}
+              onClick={() => onPageChange?.(group.page)}
+            >
+              {group.shortTitle}
+            </button>
+          ))}
+        </div>
+
+        {BUILDER_PAGES.map(group => {
+          const isGroupActive = activePage === group.page
+          return (
+            <div
+              key={group.page}
+              className={`sidebar-nav-group${isGroupActive ? ' active-page' : ''}`}
+            >
+              <button
+                type="button"
+                className={`sidebar-group-heading${isGroupActive ? ' active' : ''}`}
+                onClick={() => onPageChange?.(group.page)}
+              >
+                <span>{group.shortTitle} · {group.title}</span>
+                <span className="sidebar-group-badge">{group.items.length}</span>
+              </button>
+
+              {group.items.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nav-item${activeSection === item.id && isGroupActive ? ' active' : ''}`}
+                  onClick={() => onNavigate(item.id)}
+                >
+                  <span className="nav-item-icon">{item.icon}</span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )
+        })}
       </nav>
 
       {/* User profile & backend health */}
