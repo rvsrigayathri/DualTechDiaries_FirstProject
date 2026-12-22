@@ -169,25 +169,31 @@ export default function PersonalInfo({
 
         {/* Social links */}
         <div className="section-divider">
-          <span className="section-divider-label">Online Profiles</span>
+          <span className="section-divider-label">Online Profiles (Optional)</span>
           <div className="section-divider-line" />
         </div>
 
         <div className="grid-2">
           <div className="field">
-            <label>LinkedIn URL</label>
+            <label>
+              LinkedIn URL <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
+            </label>
             <input
-              type="url"
-              value={personal.linkedin}
+              type="text"
+              inputMode="url"
+              value={personal.linkedin || ''}
               onChange={e => onChange('linkedin', e.target.value)}
               placeholder="linkedin.com/in/sri"
             />
           </div>
           <div className="field">
-            <label>GitHub URL</label>
+            <label>
+              GitHub URL <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
+            </label>
             <input
-              type="url"
-              value={personal.github}
+              type="text"
+              inputMode="url"
+              value={personal.github || ''}
               onChange={e => onChange('github', e.target.value)}
               placeholder="github.com/sri"
             />
@@ -195,13 +201,19 @@ export default function PersonalInfo({
         </div>
 
         <div className="field">
-          <label>Portfolio / Website URL</label>
+          <label>
+            Portfolio / Website URL <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--muted)' }}>(optional)</span>
+          </label>
           <input
-            type="url"
-            value={personal.portfolio}
+            type="text"
+            inputMode="url"
+            value={personal.portfolio || ''}
             onChange={e => onChange('portfolio', e.target.value)}
-            placeholder="https://sri.dev"
+            placeholder="Optional — e.g. https://sri.dev (leave blank if none)"
           />
+          <div className="field-hint">
+            Leave blank if you don&apos;t have a portfolio or website — nothing will appear on your resume.
+          </div>
         </div>
 
       </div>
