@@ -8,11 +8,11 @@
  *   saveToast  – boolean      (manual save toast)
  *   autoSaving – boolean      (debounced auto-save in progress)
  *   lastSaved  – string | null
- *   isValid    – boolean (enable/disable PDF)
- *   validationMessage – string | null (explanation when disabled)
+ *   isValid    – boolean (optional validation status for tooltip hint)
+ *   validationMessage – string | null (optional validation hint)
  */
-export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast, autoSaving, lastSaved, isValid, validationMessage, isLoading = false }) {
-  const canDownload = isValid && !isLoading
+export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast, autoSaving, lastSaved, isValid = true, validationMessage, isLoading = false }) {
+  const canDownload = !isLoading
   const handlePrint = () => {
     onSave()  // persist before printing
 
@@ -100,7 +100,13 @@ export default function ActionBar({ onSave, onPrint, onEdit, onReset, saveToast,
           className="btn btn-primary btn-action-download"
           disabled={!canDownload}
           onClick={canDownload ? handlePrint : undefined}
-          title={isLoading ? 'Loading resume contents…' : canDownload ? 'Print or Save as PDF' : (validationMessage || 'Fill in name and valid email first')}
+          title={
+            isLoading
+              ? 'Loading resume contents…'
+              : !isValid && validationMessage
+                ? `Download PDF (Tip: ${validationMessage})`
+                : 'Print or Save as PDF'
+          }
           aria-disabled={!canDownload}
         >
           📄 Download PDF
