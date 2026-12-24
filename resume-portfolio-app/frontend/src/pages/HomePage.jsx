@@ -18,6 +18,36 @@ import ResumePreview from '../components/preview/ResumePreview'
 
 const PAGE_2_SECTIONS = new Set(['additional', 'templates', 'preview'])
 
+function PageSwitcherBar({ activePage, onSelectPage }) {
+  return (
+    <div className="builder-page-bar" role="navigation" aria-label="Resume Builder Pages">
+      <button
+        type="button"
+        className={`builder-page-step${activePage === 1 ? ' active' : ''}`}
+        onClick={() => onSelectPage(1)}
+      >
+        <span className="builder-page-num">Page 1</span>
+        <span className="builder-page-meta">
+          <strong>Core Info</strong>
+          <small>Personal, Career, Education, Skills, Experience</small>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className={`builder-page-step${activePage === 2 ? ' active' : ''}`}
+        onClick={() => onSelectPage(2)}
+      >
+        <span className="builder-page-num">Page 2</span>
+        <span className="builder-page-meta">
+          <strong>Extras &amp; Design</strong>
+          <small>Additional Sections, Templates &amp; Live Preview</small>
+        </span>
+      </button>
+    </div>
+  )
+}
+
 export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileTab, initialPreviewOnly = false }) {
   // ── Backend health ────────────────────────────────────────
   const [healthStatus, setHealthStatus] = useState('')
@@ -171,35 +201,6 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
       onGoDashboard={onGoDashboard}
       healthProps={{ status: healthStatus, loading: healthLoading, error: healthError }}
     >
-      {/* ── Top 2-Page Stepper Bar ── */}
-      {!previewOnly && (
-        <div className="builder-page-bar" role="navigation" aria-label="Resume Builder Pages">
-          <button
-            type="button"
-            className={`builder-page-step${activePage === 1 ? ' active' : ''}`}
-            onClick={() => goToPage(1)}
-          >
-            <span className="builder-page-num">Page 1</span>
-            <span className="builder-page-meta">
-              <strong>Core Info</strong>
-              <small>Personal, Career, Education, Skills, Experience</small>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={`builder-page-step${activePage === 2 ? ' active' : ''}`}
-            onClick={() => goToPage(2)}
-          >
-            <span className="builder-page-num">Page 2</span>
-            <span className="builder-page-meta">
-              <strong>Extras &amp; Design</strong>
-              <small>Additional Sections, Templates &amp; Live Preview</small>
-            </span>
-          </button>
-        </div>
-      )}
-
       {/* ── Mobile tab switcher (Page 2 only on screens ≤ 1100px) ── */}
       {!previewOnly && activePage === 2 && (
         <div className="mobile-tab-bar">
@@ -313,18 +314,21 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
                 />
 
                 {/* Page 1 → Page 2 Footer Navigation */}
-                <div className="builder-page-footer">
-                  <div className="builder-page-footer-info">
-                    <strong>Finished Core Info?</strong>
-                    <span>Continue to Page 2 for Additional Sections, Resume Templates &amp; Live Preview.</span>
+                <div className="builder-page-footer builder-page-footer-stacked">
+                  <PageSwitcherBar activePage={activePage} onSelectPage={goToPage} />
+                  <div className="builder-page-footer-actions">
+                    <div className="builder-page-footer-info">
+                      <strong>Finished Core Info?</strong>
+                      <span>Continue to Page 2 for Additional Sections, Resume Templates &amp; Live Preview.</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => goToPage(2)}
+                    >
+                      Next: Page 2 (Extras &amp; Design) →
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => goToPage(2)}
-                  >
-                    Next: Page 2 (Extras &amp; Design) →
-                  </button>
                 </div>
               </>
             ) : (
@@ -354,25 +358,28 @@ export default function HomePage({ onGoDashboard, resumeIdToLoad, initialMobileT
                 />
 
                 {/* Page 2 Footer Navigation */}
-                <div className="builder-page-footer">
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => goToPage(1)}
-                  >
-                    ← Back to Page 1 (Core Info)
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      setPreviewOnly(true)
-                      setActiveSection('preview')
-                      setMobileTab('preview')
-                    }}
-                  >
-                    👁 Focus Full Live Preview
-                  </button>
+                <div className="builder-page-footer builder-page-footer-stacked">
+                  <PageSwitcherBar activePage={activePage} onSelectPage={goToPage} />
+                  <div className="builder-page-footer-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => goToPage(1)}
+                    >
+                      ← Back to Page 1 (Core Info)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => {
+                        setPreviewOnly(true)
+                        setActiveSection('preview')
+                        setMobileTab('preview')
+                      }}
+                    >
+                      👁 Focus Full Live Preview
+                    </button>
+                  </div>
                 </div>
               </>
             )}

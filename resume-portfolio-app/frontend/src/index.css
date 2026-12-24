@@ -5271,14 +5271,14 @@ a { color: var(--blue); text-decoration: none; }
   color: #ffffff;
 }
 
-/* Top 2-Page Stepper Bar inside Builder */
+/* Bottom 2-Page Stepper Bar inside Builder Footer */
 .builder-page-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  padding: 12px 24px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  width: 100%;
+  padding: 0;
+  background: transparent;
 }
 
 .builder-page-step {
@@ -5400,6 +5400,22 @@ a { color: var(--blue); text-decoration: none; }
   box-shadow: var(--shadow-sm);
 }
 
+.builder-page-footer-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.builder-page-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 .builder-page-footer-info {
   display: flex;
   flex-direction: column;
@@ -5421,7 +5437,7 @@ a { color: var(--blue); text-decoration: none; }
   .builder-page-bar {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 0;
   }
 
   .builder-page-step {
@@ -5439,6 +5455,11 @@ a { color: var(--blue); text-decoration: none; }
     flex-direction: column;
     align-items: stretch;
     padding: 14px;
+  }
+
+  .builder-page-footer-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .builder-page-footer .btn {
