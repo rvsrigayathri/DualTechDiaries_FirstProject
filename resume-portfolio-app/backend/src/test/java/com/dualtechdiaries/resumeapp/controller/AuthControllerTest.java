@@ -2,6 +2,7 @@ package com.dualtechdiaries.resumeapp.controller;
 
 import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
+import com.dualtechdiaries.resumeapp.service.GoogleTokenVerifierService;
 import com.dualtechdiaries.resumeapp.service.PasswordResetEmailService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -36,6 +37,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private PasswordResetEmailService passwordResetEmailService;
+
+    @MockitoBean
+    private GoogleTokenVerifierService googleTokenVerifierService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -311,6 +315,67 @@ class AuthControllerTest {
                 .header("Access-Control-Request-Method", "GET"))
                 .andExpect(status().isForbidden())
                 .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
+
+    @Test
+    void googleLogin_createsNewUserAndLinksExistingLocalUser() throws Exception {
+        // 1. First-time Google login creates a user and issues ResumeCraft JWT
+        when(googleTokenVerifierService.verifyIdToken("valid-google-token-new"))
+                .thenReturn(new GoogleTokenVerifierService.VerifiedGoogleUser(
+                        "sub-001", "student@shanmugha.edu.in", "Student One"));
+
+        mockMvc.perform(post("/api/auth/google")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idToken\":\"valid-google-token-new\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"))
+                .andExpect(jsonPath("$.token").isString())
+                .andExpect(jsonPath("$.user.email").value("student@shanmugha.edu.in"))
+                .andExpect(jsonPath("$.user.passwordHash").doesNotExist());
+
+        User googleUser = userRepository.findByEmailIgnoreCase("student@shanmugha.edu.in").orElseThrow();
+        assertEquals("GOOGLE", googleUser.getAuthProvider());
+        assertEquals("sub-001", googleUser.getGoogleSubject());
+
+        // 2. Existing local password user signing in with Google keeps same account ID
+        mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"fullName":"Sri","email":"sri.local@example.com","password":"Password123!"}
+                    """))
+                .andExpect(status().isCreated());
+        Long originalId = userRepository.findByEmailIgnoreCase("sri.local@example.com").orElseThrow().getId();
+
+        when(googleTokenVerifierService.verifyIdToken("valid-google-token-existing"))
+                .thenReturn(new GoogleTokenVerifierService.VerifiedGoogleUser(
+                        "sub-002", "sri.local@example.com", "Sri"));
+
+        mockMvc.perform(post("/api/auth/google")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idToken\":\"valid-google-token-existing\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.id").value(originalId))
+                .andExpect(jsonPath("$.token").isString());
+
+        assertEquals("LOCAL_AND_GOOGLE",
+                userRepository.findById(originalId).orElseThrow().getAuthProvider());
+
+        // 3. Invalid Google credential returns 401
+        when(googleTokenVerifierService.verifyIdToken("bad-token"))
+                .thenThrow(new GoogleTokenVerifierService.InvalidGoogleTokenException("Invalid or expired Google credential."));
+        mockMvc.perform(post("/api/auth/google")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idToken\":\"bad-token\"}"))
+                .andExpect(status().isUnauthorized());
+
+        // 4. Unconfigured Google Client ID returns 503
+        when(googleTokenVerifierService.verifyIdToken("unconfigured"))
+                .thenThrow(new GoogleTokenVerifierService.GoogleAuthUnavailableException("Pending config"));
+        mockMvc.perform(post("/api/auth/google")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"idToken\":\"unconfigured\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("GOOGLE_AUTH_UNCONFIGURED"));
     }
 
     @Test

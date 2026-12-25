@@ -84,6 +84,12 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- JOSE / JWT verification for Google Identity Services ID tokens -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+        </dependency>
+
         <!-- JJWT for JSON Web Tokens -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

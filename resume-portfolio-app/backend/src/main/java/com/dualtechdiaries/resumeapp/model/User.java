@@ -31,6 +31,12 @@ public class User {
     @JsonIgnore
     private LocalDateTime resetTokenExpiry;
 
+    @Column(length = 32)
+    private String authProvider = "LOCAL";
+
+    @JsonIgnore
+    private String googleSubject;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
@@ -109,6 +115,22 @@ public class User {
 
     public void setResetTokenExpiry(LocalDateTime resetTokenExpiry) {
         this.resetTokenExpiry = resetTokenExpiry;
+    }
+
+    public String getAuthProvider() {
+        return authProvider;
+    }
+
+    public void setAuthProvider(String authProvider) {
+        this.authProvider = authProvider;
+    }
+
+    public String getGoogleSubject() {
+        return googleSubject;
+    }
+
+    public void setGoogleSubject(String googleSubject) {
+        this.googleSubject = googleSubject;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -8,6 +8,7 @@ import {
   clearStoredUser,
   isRememberedSession,
   loginUser,
+  loginWithGoogleToken,
   registerUser,
   fetchCurrentUser,
   requestPasswordReset,
@@ -133,6 +134,21 @@ export function AuthProvider({ children }) {
     return data
   }
 
+  const loginWithGoogle = async (idToken) => {
+    const data = await loginWithGoogleToken(idToken)
+    if (data.token && data.user) {
+      clearStoredBackendId()
+      localStorage.removeItem('resumecraft_draft_v2')
+      setToken(data.token)
+      setUser(data.user)
+      setAuthToken(data.token, true)
+      setStoredUser(data.user, true)
+      setVerificationError(null)
+      setLoading(false)
+    }
+    return data
+  }
+
   const register = async (fullName, email, password, confirmPassword) => {
     const data = await registerUser({ fullName, email, password, confirmPassword })
     if (data.token && data.user) {
@@ -170,6 +186,7 @@ export function AuthProvider({ children }) {
     retrySessionVerification: verifySession,
     continueWithSavedSession,
     login,
+    loginWithGoogle,
     register,
     logout,
     requestForgotPassword: requestPasswordReset,

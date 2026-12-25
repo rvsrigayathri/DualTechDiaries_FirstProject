@@ -3,6 +3,7 @@ package com.dualtechdiaries.resumeapp.controller;
 import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
 import com.dualtechdiaries.resumeapp.security.JwtService;
+import com.dualtechdiaries.resumeapp.service.GoogleTokenVerifierService;
 import com.dualtechdiaries.resumeapp.service.PasswordResetEmailService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,7 @@ public class AuthController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final GoogleTokenVerifierService googleTokenVerifierService;
     private final PasswordResetEmailService passwordResetEmailService;
     private final long resetTokenTtlMinutes;
 
@@ -43,11 +45,13 @@ public class AuthController {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
+            GoogleTokenVerifierService googleTokenVerifierService,
             PasswordResetEmailService passwordResetEmailService,
             @Value("${app.password-reset.ttl-minutes:30}") long resetTokenTtlMinutes) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.googleTokenVerifierService = googleTokenVerifierService;
         this.passwordResetEmailService = passwordResetEmailService;
         this.resetTokenTtlMinutes = resetTokenTtlMinutes;
     }
@@ -88,6 +92,11 @@ public class AuthController {
         public String token;
         public String newPassword;
         public String confirmPassword;
+    }
+
+    public static class GoogleAuthRequest {
+        public String idToken;
+        public String credential;
     }
 
     /**
@@ -181,6 +190,71 @@ public class AuthController {
 
         resp.put("status", "success");
         resp.put("token", token);
+        resp.put("user", userData);
+
+        return ResponseEntity.ok(resp);
+    }
+
+    /**
+     * POST /api/auth/google - Authenticates or registers a user via verified Google ID Token.
+     */
+    @PostMapping("/google")
+    public ResponseEntity<Map<String, Object>> loginWithGoogle(@RequestBody GoogleAuthRequest req) {
+        Map<String, Object> resp = new HashMap<>();
+        String rawCredential = (req != null && req.idToken != null && !req.idToken.isBlank())
+                ? req.idToken
+                : (req != null ? req.credential : null);
+
+        GoogleTokenVerifierService.VerifiedGoogleUser googleUser;
+        try {
+            googleUser = googleTokenVerifierService.verifyIdToken(rawCredential);
+        } catch (GoogleTokenVerifierService.GoogleAuthUnavailableException ex) {
+            resp.put("status", "error");
+            resp.put("code", "GOOGLE_AUTH_UNCONFIGURED");
+            resp.put("message", ex.getMessage());
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(resp);
+        } catch (GoogleTokenVerifierService.InvalidGoogleTokenException ex) {
+            resp.put("status", "error");
+            resp.put("message", ex.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(resp);
+        }
+
+        User user = userRepository.findByEmailIgnoreCase(googleUser.email()).orElse(null);
+        if (user == null) {
+            // New user via Google: create account with unguessable random BCrypt placeholder
+            String unguessableHash = passwordEncoder.encode(generateSecureResetToken() + generateSecureResetToken());
+            user = new User(googleUser.fullName(), googleUser.email(), unguessableHash);
+            user.setAuthProvider("GOOGLE");
+            user.setGoogleSubject(googleUser.subject());
+            user = userRepository.save(user);
+        } else {
+            boolean changed = false;
+            if (user.getGoogleSubject() == null || !user.getGoogleSubject().equals(googleUser.subject())) {
+                user.setGoogleSubject(googleUser.subject());
+                changed = true;
+            }
+            if ("LOCAL".equalsIgnoreCase(user.getAuthProvider()) || user.getAuthProvider() == null) {
+                user.setAuthProvider("LOCAL_AND_GOOGLE");
+                changed = true;
+            }
+            if ((user.getFullName() == null || user.getFullName().isBlank()) && !googleUser.fullName().isBlank()) {
+                user.setFullName(googleUser.fullName());
+                changed = true;
+            }
+            if (changed) {
+                user = userRepository.save(user);
+            }
+        }
+
+        String jwt = jwtService.generateToken(user);
+
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("id", user.getId());
+        userData.put("fullName", user.getFullName());
+        userData.put("email", user.getEmail());
+
+        resp.put("status", "success");
+        resp.put("token", jwt);
         resp.put("user", userData);
 
         return ResponseEntity.ok(resp);

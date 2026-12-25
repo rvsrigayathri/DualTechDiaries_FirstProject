@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
+import GoogleSignInButton from '../components/ui/GoogleSignInButton'
 
 export default function RegisterPage({ onNavigate }) {
   const { register } = useAuth()
+  const handleGoogleSuccess = useCallback(() => onNavigate('dashboard'), [onNavigate])
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -86,6 +88,17 @@ export default function RegisterPage({ onNavigate }) {
         )}
 
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          {/* Google Sign-Up / Sign-In */}
+          <GoogleSignInButton
+            onSuccess={handleGoogleSuccess}
+            onError={setError}
+            disabled={loading}
+          />
+
+          <div className="auth-divider">
+            <span>or create account with email</span>
+          </div>
+
           {/* Full Name */}
           <div className="auth-field">
             <label htmlFor="reg-name">Full Name</label>

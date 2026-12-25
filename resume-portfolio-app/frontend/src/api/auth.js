@@ -122,6 +122,23 @@ export async function loginUser({ email, password }) {
 }
 
 /**
+ * Authenticate or register via Google Identity Services ID token.
+ */
+export async function loginWithGoogleToken(idToken) {
+  const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken })
+  })
+
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.message || 'Google authentication failed.')
+  }
+  return data
+}
+
+/**
  * Verify current session and retrieve user data with AbortController timeout.
  * Preserves Bearer JWT header and never exposes the token in errors or logs.
  */
