@@ -5647,3 +5647,557 @@ a { color: var(--blue); text-decoration: none; }
     justify-content: center;
   }
 }
+
+/* ── Modern Split Auth Design (Reference-Aligned Periwinkle-Indigo + Curved White Card) ── */
+.auth-split-backdrop {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  background: linear-gradient(135deg, #d7dcfd 0%, #aebaf5 48%, #8b95ea 100%);
+  overflow-x: hidden;
+}
+
+.auth-split-orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(2px);
+  z-index: 0;
+}
+
+.auth-split-orb-tl {
+  width: 280px;
+  height: 280px;
+  top: -80px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(165, 180, 252, 0.05) 70%);
+}
+
+.auth-split-orb-br {
+  width: 340px;
+  height: 340px;
+  bottom: -110px;
+  right: -70px;
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.5) 0%, rgba(99, 102, 241, 0.08) 70%);
+}
+
+.auth-split-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1060px;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  border-radius: 26px;
+  background: linear-gradient(150deg, #3e4aa2 0%, #6873d2 56%, #888fe3 100%);
+  box-shadow: 0 28px 64px rgba(30, 41, 92, 0.28), 0 4px 16px rgba(30, 41, 92, 0.12);
+  overflow: hidden;
+}
+
+/* Left Brand Showcase */
+.auth-split-brand {
+  padding: 34px 36px 32px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  min-width: 0;
+}
+
+.split-brand-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.split-logo-frame {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(17, 29, 63, 0.22);
+}
+
+.split-company-logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.split-brand-copy {
+  min-width: 0;
+}
+
+.split-brand-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #eef2ff;
+  margin-bottom: 4px;
+}
+
+.split-brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.split-brand-tagline {
+  font-size: 12px;
+  color: rgba(238, 242, 255, 0.88);
+  margin-top: 2px;
+}
+
+.split-hero-headline {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+  letter-spacing: -0.25px;
+  max-width: 340px;
+}
+
+/* 3D-Inspired Glass Showcase Stage */
+.split-visual-stage {
+  position: relative;
+  height: 185px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+
+.split-glass-cube {
+  position: absolute;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(224, 231, 255, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 28px rgba(30, 41, 92, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.split-cube-a {
+  width: 68px;
+  height: 68px;
+  top: 10px;
+  left: 28px;
+  transform: rotate(-16deg);
+}
+
+.split-cube-b {
+  width: 58px;
+  height: 58px;
+  bottom: 14px;
+  right: 34px;
+  transform: rotate(18deg);
+  background: linear-gradient(135deg, rgba(244, 214, 248, 0.45), rgba(165, 180, 252, 0.2));
+}
+
+.split-glass-sphere {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #c7d2fe 58%, #818cf8 100%);
+  box-shadow: 0 10px 24px rgba(30, 41, 92, 0.22);
+}
+
+.split-sphere-a {
+  width: 42px;
+  height: 42px;
+  top: 18px;
+  right: 48px;
+}
+
+.split-sphere-b {
+  width: 34px;
+  height: 34px;
+  bottom: 20px;
+  left: 44px;
+}
+
+.split-preview-card {
+  position: relative;
+  z-index: 2;
+  width: 245px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 36px rgba(17, 29, 63, 0.26);
+  transform: rotate(-4deg);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.split-preview-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #4f46e5;
+  background: #eef2ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.split-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.split-preview-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  flex-shrink: 0;
+}
+
+.split-preview-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.split-preview-lines span {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.split-preview-lines .line-lg {
+  width: 85%;
+  background: #334155;
+}
+
+.split-preview-lines .line-sm {
+  width: 58%;
+}
+
+.split-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.split-preview-chips span {
+  font-size: 10px;
+  font-weight: 600;
+  color: #3730a3;
+  background: #e0e7ff;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.split-company-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+
+.split-overview-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #f1f5f9;
+}
+
+.split-values-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.split-values-chips span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.split-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.split-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.split-contact-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(17, 29, 63, 0.2);
+  text-decoration: none;
+}
+
+/* Right Pure White Curved Form Panel */
+.auth-split-form-panel {
+  background: #ffffff;
+  border-radius: 28px 0 0 28px;
+  padding: 24px 44px 36px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 32px rgba(26, 44, 91, 0.14);
+  min-width: 0;
+}
+
+.split-form-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.split-product-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+  background: #eef2ff;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.split-locale-tag {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.split-form-inner {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.split-mobile-logo {
+  display: none;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.split-mobile-logo-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.split-form-header h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.4px;
+  margin-bottom: 4px;
+}
+
+.split-form-header p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.split-or-divider {
+  margin: 2px 0;
+}
+
+.split-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.split-input-field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.split-input-field input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid #e2e8f0;
+  border-radius: 0;
+  padding: 9px 2px;
+  font-size: 14px;
+  color: #0f172a;
+  background: transparent;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.split-input-field input::placeholder {
+  color: #94a3b8;
+}
+
+.split-input-field input:focus {
+  border-bottom-color: #6366f1;
+}
+
+.split-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.split-password-wrap input {
+  padding-right: 36px;
+}
+
+.split-eye-btn {
+  position: absolute;
+  right: 2px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+}
+
+.split-submit-btn {
+  width: 100%;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #5c67d1 0%, #767ee3 100%);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(92, 103, 209, 0.32);
+  transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+  margin-top: 4px;
+}
+
+.split-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(92, 103, 209, 0.4);
+}
+
+.split-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.split-form-footer {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.split-footer-link {
+  border: none;
+  background: transparent;
+  color: #5560c9;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.split-footer-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 920px) {
+  .auth-split-shell {
+    grid-template-columns: 1fr;
+    border-radius: 22px;
+  }
+
+  .auth-split-form-panel {
+    order: 1;
+    border-radius: 22px;
+    padding: 24px 24px 28px;
+    box-shadow: none;
+  }
+
+  .auth-split-brand {
+    order: 2;
+    padding: 24px 22px;
+  }
+
+  .split-mobile-logo {
+    display: flex;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-split-backdrop {
+    padding: 14px 10px;
+  }
+
+  .auth-split-form-panel {
+    padding: 20px 16px 24px;
+  }
+
+  .split-brand-top {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .split-hero-headline {
+    text-align: center;
+    max-width: 100%;
+    font-size: 18px;
+  }
+
+  .split-visual-stage {
+    height: 155px;
+  }
+
+  .split-contact-links {
+    flex-direction: column;
+  }
+
+  .split-contact-pill {
+    width: 100%;
+    justify-content: flex-start;
+    word-break: break-word;
+  }
+}
