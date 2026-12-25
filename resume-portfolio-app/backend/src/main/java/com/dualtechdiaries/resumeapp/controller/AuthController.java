@@ -110,7 +110,7 @@ public class AuthController {
         }
 
         String email = req.email.trim().toLowerCase();
-        if (userRepository.existsByEmail(email)) {
+        if (userRepository.existsByEmailIgnoreCase(email)) {
             resp.put("status", "error");
             resp.put("message", "An account with this email address already exists.");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(resp);
@@ -163,7 +163,7 @@ public class AuthController {
         }
 
         String email = req.email.trim().toLowerCase();
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);
 
         if (userOpt.isEmpty() || !passwordEncoder.matches(req.password, userOpt.get().getPasswordHash())) {
             resp.put("status", "error");
@@ -222,7 +222,7 @@ public class AuthController {
         }
 
         String email = req.email.trim().toLowerCase();
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);
 
         if (userOpt.isPresent()) {
             User user = userOpt.get();
@@ -280,8 +280,8 @@ public class AuthController {
             return ResponseEntity.badRequest().body(resp);
         }
 
-        // Update password
-        user.setPasswordHash(passwordEncoder.encode(req.newPassword.trim()));
+        // Update password without altering characters so login matches identically
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword));
         user.setResetToken(null);
         user.setResetTokenExpiry(null);
         userRepository.save(user);

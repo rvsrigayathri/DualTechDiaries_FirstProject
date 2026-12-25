@@ -58,6 +58,26 @@ export default function RegisterPage({ onNavigate }) {
           <p>Start building ATS-optimized, professional resumes today.</p>
         </div>
 
+        <div className="auth-mode-tabs" role="tablist" aria-label="Account access mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            className="auth-mode-tab"
+            onClick={() => onNavigate('login')}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            className="auth-mode-tab active"
+          >
+            Create Account
+          </button>
+        </div>
+
         {error && (
           <div className="auth-alert auth-alert-error" role="alert">
             <span className="auth-alert-icon">⚠️</span>

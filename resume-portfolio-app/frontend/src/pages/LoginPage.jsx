@@ -182,10 +182,51 @@ export default function LoginPage({ onNavigate }) {
               <p>Access your saved resumes, draft edits, and personal dashboard.</p>
             </div>
 
+            <div className="auth-mode-tabs" role="tablist" aria-label="Account access mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                className="auth-mode-tab active"
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                className="auth-mode-tab"
+                onClick={() => onNavigate('register')}
+              >
+                Create Account
+              </button>
+            </div>
+
             {error && (
-              <div className="auth-alert auth-alert-error" role="alert">
-                <span className="auth-alert-icon">⚠️</span>
-                <span>{error}</span>
+              <div className="auth-alert auth-alert-error" role="alert" style={{ flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <span className="auth-alert-icon">⚠️</span>
+                  <span>{error}</span>
+                </div>
+                <div className="auth-alert-help">
+                  <span>First time here? Register once before signing in:</span>
+                  <div className="auth-alert-actions">
+                    <button
+                      type="button"
+                      className="auth-alert-action-btn primary"
+                      onClick={() => onNavigate('register')}
+                    >
+                      Create an Account →
+                    </button>
+                    <button
+                      type="button"
+                      className="auth-alert-action-btn"
+                      onClick={() => onNavigate('forgot-password')}
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
