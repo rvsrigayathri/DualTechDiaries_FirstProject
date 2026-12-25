@@ -90,7 +90,7 @@ export default function SkillOptionPicker({
         </div>
         <button
           type="button"
-          className="btn btn-ghost btn-xs"
+          className="btn btn-xs lang-picker-toggle-btn"
           onClick={() => setIsOpen(v => !v)}
           aria-expanded={isOpen}
         >
