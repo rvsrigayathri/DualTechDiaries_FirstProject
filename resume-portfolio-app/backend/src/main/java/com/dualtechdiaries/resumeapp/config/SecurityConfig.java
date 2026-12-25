@@ -32,8 +32,11 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${cors.allowed-origins:http://localhost:5173,https://frontend-rose-pi-53.vercel.app,https://frontend-rvsrigayathris-projects.vercel.app,https://*.vercel.app}")
+    @Value("${cors.allowed-origins:https://frontend-rose-pi-53.vercel.app,https://frontend-rvsrigayathris-projects.vercel.app}")
     private String allowedOrigins;
+
+    @Value("${spring.h2.console.enabled:false}")
+    private boolean h2ConsoleEnabled;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
@@ -73,37 +76,45 @@ public class SecurityConfig {
             )
 
             // 5. Authorize HTTP requests
-            .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> {
                 // Allow pre-flight CORS OPTIONS requests
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
 
                 // Health endpoint
-                .requestMatchers("/api/health", "/api/health/**").permitAll()
+                auth.requestMatchers("/api/health", "/api/health/**").permitAll();
 
                 // Public authentication endpoints
-                .requestMatchers(
+                auth.requestMatchers(
                     "/api/auth/register",
                     "/api/auth/login",
                     "/api/auth/forgot-password",
                     "/api/auth/reset-password"
-                ).permitAll()
-                .requestMatchers("/api/auth/me").authenticated()
+                ).permitAll();
+                auth.requestMatchers("/api/auth/me").authenticated();
 
-                // H2 console for local development
-                .requestMatchers("/h2-console/**").permitAll()
+                // H2 console permitted strictly when explicitly enabled (local dev only)
+                if (h2ConsoleEnabled) {
+                    auth.requestMatchers("/h2-console/**").permitAll();
+                }
 
                 // Public root / error
-                .requestMatchers("/", "/error").permitAll()
+                auth.requestMatchers("/", "/error").permitAll();
 
                 // All Resume APIs require authentication
-                .requestMatchers("/api/resume/**").authenticated()
+                auth.requestMatchers("/api/resume/**").authenticated();
 
                 // Any other request requires authentication
-                .anyRequest().authenticated()
-            )
+                auth.anyRequest().authenticated();
+            })
 
-            // 6. Disable frameOptions for H2 console
-            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+            // 6. Strict frame protection in prod; allow sameOrigin only when dev H2 console is enabled
+            .headers(headers -> headers.frameOptions(frame -> {
+                if (h2ConsoleEnabled) {
+                    frame.sameOrigin();
+                } else {
+                    frame.deny();
+                }
+            }))
 
             // 7. Add JWT filter before UsernamePasswordAuthenticationFilter
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -119,11 +130,12 @@ public class SecurityConfig {
                 .filter(s -> !s.isEmpty())
                 .toList();
 
-        configuration.setAllowedOriginPatterns(origins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedOrigins(origins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin"));
         configuration.setExposedHeaders(List.of("Authorization"));
-        configuration.setAllowCredentials(true);
+        configuration.setAllowCredentials(false);
+        configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

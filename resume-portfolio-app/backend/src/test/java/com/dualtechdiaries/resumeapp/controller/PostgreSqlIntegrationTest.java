@@ -29,8 +29,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {
     "spring.datasource.url=jdbc:h2:mem:pgcompatibilitydb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
     "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect",
-    "spring.jpa.generate-ddl=true",
-    "spring.jpa.hibernate.ddl-auto=update"
+    "spring.flyway.enabled=true",
+    "spring.jpa.generate-ddl=false",
+    "spring.jpa.hibernate.ddl-auto=validate"
 })
 class PostgreSqlIntegrationTest {
 

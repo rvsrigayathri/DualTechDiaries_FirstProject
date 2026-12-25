@@ -28,7 +28,7 @@ public class DatabaseConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseConfig.class);
 
-    @Value("${spring.datasource.url:jdbc:h2:file:./data/resumedb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}")
+    @Value("${spring.datasource.url:}")
     private String rawUrl;
 
     @Value("${spring.datasource.username:sa}")
@@ -43,6 +43,9 @@ public class DatabaseConfig {
     @Bean
     @Primary
     public DataSource dataSource() {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) {
+            throw new IllegalStateException("spring.datasource.url must be configured for the active profile.");
+        }
         NormalizedDataSourceConfig config = normalize(rawUrl, username, password, explicitDriver);
         log.info("Initializing DataSource with driver [{}] and target URL [{}]",
                 config.driverClassName, sanitizeForLog(config.jdbcUrl));

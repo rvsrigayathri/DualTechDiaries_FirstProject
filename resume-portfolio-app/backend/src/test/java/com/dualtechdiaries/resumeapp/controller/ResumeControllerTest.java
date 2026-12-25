@@ -1,5 +1,6 @@
 package com.dualtechdiaries.resumeapp.controller;
 
+import com.dualtechdiaries.resumeapp.model.Profile;
 import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.ProfileRepository;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
@@ -264,5 +265,70 @@ class ResumeControllerTest {
         JsonNode latestJson = objectMapper.readTree(latestResult.getResponse().getContentAsString());
         String resumeJsonStr = latestJson.get("resumeJson").asText();
         assertTrue(resumeJsonStr.contains("data:image/jpeg;base64"), "Profile photo data must be preserved in resumeJson");
+    }
+
+    @Test
+    void legacyResumeOwnership_preventsIdorReadsSavesDeletesByOtherUsers_andAllowsOwnerClaim() throws Exception {
+        // Legacy profile without userId belonging to Sarah's email (mixed case)
+        Profile legacyOwnedBySarahEmail = new Profile(
+                "Sarah Connor",
+                "SARAH@cyberdyne.org",
+                "Security Lead",
+                "ats_professional",
+                "{\"personal\":{\"fullName\":\"Sarah Connor\"}}"
+        );
+        legacyOwnedBySarahEmail = profileRepository.save(legacyOwnedBySarahEmail);
+
+        // Orphaned legacy profile with no email
+        Profile orphanLegacy = new Profile(
+                "Unknown",
+                "",
+                "Engineer",
+                "ats_professional",
+                "{\"personal\":{\"fullName\":\"Unknown\"}}"
+        );
+        orphanLegacy = profileRepository.save(orphanLegacy);
+
+        // 1. User B (John) MUST NOT read, update, or delete Sarah's legacy record -> 403 Forbidden
+        mockMvc.perform(get("/api/resume/" + legacyOwnedBySarahEmail.getId())
+                .header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/resume/save")
+                .header("Authorization", "Bearer " + tokenB)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(String.format("""
+                    {"id": %d, "fullName": "Hijacked", "email": "john@resistance.org", "resumeJson": "{}"}
+                    """, legacyOwnedBySarahEmail.getId())))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/resume/" + legacyOwnedBySarahEmail.getId())
+                .header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        // 2. Orphaned legacy record with blank email cannot be read or deleted by User B -> 403
+        mockMvc.perform(get("/api/resume/" + orphanLegacy.getId())
+                .header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/resume/" + orphanLegacy.getId())
+                .header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        // 3. Saving with a non-existent ID returns 404 Not Found
+        mockMvc.perform(post("/api/resume/save")
+                .header("Authorization", "Bearer " + tokenB)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"id": 999999, "fullName": "John", "email": "john@resistance.org", "resumeJson": "{}"}
+                    """))
+                .andExpect(status().isNotFound());
+
+        // 4. Owner (Sarah) can safely claim and retrieve her mixed-case legacy resume
+        mockMvc.perform(get("/api/resume/" + legacyOwnedBySarahEmail.getId())
+                .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Sarah Connor"))
+                .andExpect(jsonPath("$.userId").value(userA.getId()));
     }
 }

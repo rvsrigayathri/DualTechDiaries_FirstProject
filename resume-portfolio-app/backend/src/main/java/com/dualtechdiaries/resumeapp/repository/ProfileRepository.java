@@ -19,6 +19,8 @@ public interface ProfileRepository extends JpaRepository<Profile, Long> {
 
     List<Profile> findByEmailOrderByUpdatedAtDesc(String email);
 
+    List<Profile> findByEmailIgnoreCaseOrderByUpdatedAtDesc(String email);
+
     List<Profile> findAllByOrderByUpdatedAtDesc();
 
     // User-specific queries

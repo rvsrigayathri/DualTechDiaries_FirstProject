@@ -19,17 +19,22 @@ import java.util.Map;
 @Service
 public class JwtService {
 
-    // Default secret must be at least 256 bits (32 bytes) for HMAC-SHA256
-    private static final String DEFAULT_SECRET = "resumecraft_production_secure_jwt_signing_key_2026_dualtechdiaries_super_secret";
+    private static final int MIN_SECRET_BYTES = 32;
 
     private final SecretKey signingKey;
-    private final long expirationMillis = 1000L * 60 * 60 * 24 * 7; // 7 days
+    private final long expirationMillis;
 
-    public JwtService(@Value("${jwt.secret:${JWT_SECRET:}}") String secret) {
-        String effectiveSecret = (secret != null && secret.trim().length() >= 32)
-                ? secret.trim()
-                : DEFAULT_SECRET;
-        this.signingKey = Keys.hmacShaKeyFor(effectiveSecret.getBytes(StandardCharsets.UTF_8));
+    public JwtService(
+            @Value("${jwt.secret:}") String secret,
+            @Value("${jwt.expiration-ms:604800000}") long expirationMillis) {
+        String trimmed = secret != null ? secret.trim() : "";
+        if (trimmed.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "JWT signing secret (jwt.secret / JWT_SECRET) must be configured and at least 32 bytes long."
+            );
+        }
+        this.signingKey = Keys.hmacShaKeyFor(trimmed.getBytes(StandardCharsets.UTF_8));
+        this.expirationMillis = expirationMillis;
     }
 
     /**

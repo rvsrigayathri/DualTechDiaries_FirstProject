@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 
 export default function ForgotPasswordPage({ onNavigate }) {
@@ -15,7 +15,22 @@ export default function ForgotPasswordPage({ onNavigate }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Step 1: Request reset token
+  // Support opening directly from emailed reset link: #/forgot-password?token=...
+  useEffect(() => {
+    const hash = window.location.hash || ''
+    const qIdx = hash.indexOf('?')
+    if (qIdx !== -1) {
+      const params = new URLSearchParams(hash.slice(qIdx + 1))
+      const urlToken = params.get('token')
+      if (urlToken) {
+        setToken(urlToken.trim())
+        setNotice('Enter your new password below to complete recovery.')
+        setStep(2)
+      }
+    }
+  }, [])
+
+  // Step 1: Request password reset email
   const handleRequestToken = async (e) => {
     e.preventDefault()
     setError('')
@@ -29,10 +44,7 @@ export default function ForgotPasswordPage({ onNavigate }) {
     setLoading(true)
     try {
       const data = await requestForgotPassword(email.trim())
-      if (data.resetToken) {
-        setToken(data.resetToken)
-      }
-      setNotice(data.notice || 'Password reset request initiated.')
+      setNotice(data.message || 'If an account exists with this email, password reset instructions have been sent.')
       setStep(2)
     } catch (err) {
       setError(err.message || 'Unable to request password reset.')
@@ -123,17 +135,12 @@ export default function ForgotPasswordPage({ onNavigate }) {
           </form>
         )}
 
-        {/* Step 2: Reset Form with Token */}
+        {/* Step 2: Reset Form with Emailed Token */}
         {step === 2 && (
           <form onSubmit={handleResetPassword} className="auth-form" noValidate>
-            {/* Pending SMTP notice callout as requested */}
             <div className="auth-callout">
-              <div className="auth-callout-title">ℹ️ Email Dispatch Notice</div>
-              <p>Direct SMTP delivery is currently pending production mailer configuration.</p>
-              <div className="auth-token-box">
-                <span className="auth-token-label">Your Active Reset Token:</span>
-                <code className="auth-token-code">{token}</code>
-              </div>
+              <div className="auth-callout-title">📧 Check Your Email</div>
+              <p>{notice || 'If an account matches this email, we sent a password reset link and token to your inbox.'}</p>
             </div>
 
             <div className="auth-field">

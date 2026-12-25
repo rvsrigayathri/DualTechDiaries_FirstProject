@@ -1,22 +1,28 @@
 package com.dualtechdiaries.resumeapp.controller;
 
+import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
+import com.dualtechdiaries.resumeapp.service.PasswordResetEmailService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,6 +33,9 @@ class AuthControllerTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @MockitoBean
+    private PasswordResetEmailService passwordResetEmailService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -204,7 +213,9 @@ class AuthControllerTest {
     }
 
     @Test
-    void forgotPassword_and_resetPassword_flowWorks() throws Exception {
+    void forgotPassword_doesNotExposeToken_hashesStoredToken_andResetFlowWorks() throws Exception {
+        when(passwordResetEmailService.sendPasswordResetEmail(anyString(), anyString(), anyString())).thenReturn(true);
+
         // 1. Register user
         String regPayload = """
             {
@@ -218,38 +229,60 @@ class AuthControllerTest {
                 .content(regPayload))
                 .andExpect(status().isCreated());
 
-        // 2. Request forgot password
+        // 2. Request forgot password for existing email (must NOT expose resetToken)
         String forgotPayload = """
             {
               "email": "david@example.com"
             }
             """;
-        MvcResult forgotResult = mockMvc.perform(post("/api/auth/forgot-password")
+        MvcResult knownResult = mockMvc.perform(post("/api/auth/forgot-password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(forgotPayload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"))
-                .andExpect(jsonPath("$.emailServiceStatus").value("pending_configuration"))
-                .andExpect(jsonPath("$.resetToken").exists())
+                .andExpect(jsonPath("$.resetToken").doesNotExist())
+                .andExpect(jsonPath("$.emailServiceStatus").doesNotExist())
                 .andReturn();
 
-        String resetToken = objectMapper.readTree(forgotResult.getResponse().getContentAsString()).get("resetToken").asText();
-        assertNotNull(resetToken);
+        // Non-existent email returns identical response body (anti-enumeration)
+        MvcResult unknownResult = mockMvc.perform(post("/api/auth/forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"missing@example.com\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertEquals(knownResult.getResponse().getContentAsString(), unknownResult.getResponse().getContentAsString());
 
-        // 3. Reset password using token
+        // Capture raw token dispatched via email service and verify DB stores SHA-256 hash only
+        ArgumentCaptor<String> tokenCaptor = ArgumentCaptor.forClass(String.class);
+        verify(passwordResetEmailService, times(1))
+                .sendPasswordResetEmail(eq("david@example.com"), eq("David Miller"), tokenCaptor.capture());
+        String rawEmailedToken = tokenCaptor.getValue();
+        assertNotNull(rawEmailedToken);
+
+        User updatedUser = userRepository.findByEmail("david@example.com").orElseThrow();
+        assertNotEquals(rawEmailedToken, updatedUser.getResetToken(), "Raw token must never be stored directly in DB");
+        assertEquals(AuthController.hashResetToken(rawEmailedToken), updatedUser.getResetToken());
+
+        // 3. Reset password using emailed raw token
         String resetPayload = String.format("""
             {
               "token": "%s",
               "newPassword": "BrandNewPassword123",
               "confirmPassword": "BrandNewPassword123"
             }
-            """, resetToken);
+            """, rawEmailedToken);
 
         mockMvc.perform(post("/api/auth/reset-password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resetPayload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"));
+
+        // Reusing the token fails
+        mockMvc.perform(post("/api/auth/reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(resetPayload))
+                .andExpect(status().isBadRequest());
 
         // 4. Verify login succeeds with the NEW password
         String newLoginPayload = """
@@ -263,5 +296,27 @@ class AuthControllerTest {
                 .content(newLoginPayload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"));
+    }
+
+    @Test
+    void corsPolicy_allowsTrustedOrigin_andRejectsUntrustedVercelDomain() throws Exception {
+        mockMvc.perform(options("/api/health")
+                .header("Origin", "https://frontend-rose-pi-53.vercel.app")
+                .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://frontend-rose-pi-53.vercel.app"));
+
+        mockMvc.perform(options("/api/health")
+                .header("Origin", "https://evil-phish.vercel.app")
+                .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
+
+    @Test
+    void h2Console_isNotPubliclyPermittedWhenDisabled() throws Exception {
+        mockMvc.perform(get("/h2-console"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("X-Frame-Options", "DENY"));
     }
 }

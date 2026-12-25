@@ -65,9 +65,30 @@ public class ResumeController {
         return ResponseEntity.ok(info);
     }
 
+    private boolean verifyOrClaimOwnership(Profile profile, User user) {
+        if (profile.getUserId() != null) {
+            return profile.getUserId().equals(user.getId());
+        }
+        // Legacy unowned record (userId == null): allow claiming only if stored email matches authenticated user
+        if (profile.getEmail() != null
+                && !profile.getEmail().trim().isEmpty()
+                && profile.getEmail().trim().equalsIgnoreCase(user.getEmail())) {
+            profile.setUserId(user.getId());
+            return true;
+        }
+        return false;
+    }
+
+    private ResponseEntity<Map<String, Object>> forbiddenResponse(String message) {
+        Map<String, Object> forbidden = new HashMap<>();
+        forbidden.put("status", "forbidden");
+        forbidden.put("message", message);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(forbidden);
+    }
+
     /**
      * POST /api/resume/save - Saves or updates a resume belonging to the authenticated user.
-     * Prevents modifying another user's resume.
+     * Prevents modifying another user's resume or hijacking unowned legacy resumes.
      */
     @PostMapping({"/save", "/save/"})
     public ResponseEntity<Map<String, Object>> saveResume(
@@ -82,30 +103,25 @@ public class ResumeController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
         }
 
-        Profile profile = null;
+        Profile profile;
 
-        // 1. If explicit record ID is provided: verify ownership
+        // 1. If explicit record ID is provided: record must exist and pass strict ownership verification
         if (request.id != null) {
             Optional<Profile> existingOpt = profileRepository.findById(request.id);
-            if (existingOpt.isPresent()) {
-                Profile existing = existingOpt.get();
-                // Check if owned by another user
-                if (existing.getUserId() != null && !existing.getUserId().equals(user.getId())) {
-                    Map<String, Object> forbidden = new HashMap<>();
-                    forbidden.put("status", "forbidden");
-                    forbidden.put("message", "Access denied: You do not have permission to modify another user's resume.");
-                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(forbidden);
-                }
-                // If it was a legacy resume without user_id, associate it with this user
-                profile = existing;
+            if (existingOpt.isEmpty()) {
+                Map<String, Object> notFound = new HashMap<>();
+                notFound.put("status", "not_found");
+                notFound.put("message", "Resume with id " + request.id + " not found.");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(notFound);
             }
-        }
-
-        // 2. If no ID provided or ID not found, check if user already has a resume with this title or draft
-        if (profile == null) {
-            profile = new Profile();
-            profile.setUserId(user.getId());
+            Profile existing = existingOpt.get();
+            if (!verifyOrClaimOwnership(existing, user)) {
+                return forbiddenResponse("Access denied: You do not have permission to modify this resume.");
+            }
+            profile = existing;
         } else {
+            // 2. No ID provided: create a new resume owned by this user
+            profile = new Profile();
             profile.setUserId(user.getId());
         }
 
@@ -154,15 +170,15 @@ public class ResumeController {
 
         Optional<Profile> latest = profileRepository.findTopByUserIdOrderByUpdatedAtDesc(user.getId());
 
-        // Also check if user has a legacy profile matched by email that isn't claimed yet
+        // Claim only truly unowned (userId == null) legacy resumes matching the authenticated user's email
         if (latest.isEmpty()) {
-            List<Profile> legacy = profileRepository.findByEmailOrderByUpdatedAtDesc(user.getEmail());
-            if (!legacy.isEmpty()) {
-                Profile p = legacy.get(0);
-                if (p.getUserId() == null) {
-                    p.setUserId(user.getId());
-                    profileRepository.save(p);
-                    latest = Optional.of(p);
+            List<Profile> legacy = profileRepository.findByEmailIgnoreCaseOrderByUpdatedAtDesc(user.getEmail());
+            for (Profile candidate : legacy) {
+                if (candidate.getUserId() == null) {
+                    candidate.setUserId(user.getId());
+                    profileRepository.save(candidate);
+                    latest = Optional.of(candidate);
+                    break;
                 }
             }
         }
@@ -202,18 +218,14 @@ public class ResumeController {
         }
 
         Profile p = profileOpt.get();
+        boolean wasUnowned = (p.getUserId() == null);
 
-        // Strict ownership check: prevent User A from accessing User B's resume
-        if (p.getUserId() != null && !p.getUserId().equals(user.getId())) {
-            Map<String, Object> forbidden = new HashMap<>();
-            forbidden.put("status", "forbidden");
-            forbidden.put("message", "Access denied: You do not have permission to view another user's resume.");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(forbidden);
+        // Strict ownership check: reject both cross-user access and mismatched legacy records
+        if (!verifyOrClaimOwnership(p, user)) {
+            return forbiddenResponse("Access denied: You do not have permission to view this resume.");
         }
 
-        // Claim legacy resume if unassigned and matches email
-        if (p.getUserId() == null && user.getEmail().equalsIgnoreCase(p.getEmail())) {
-            p.setUserId(user.getId());
+        if (wasUnowned) {
             profileRepository.save(p);
         }
 
@@ -271,11 +283,8 @@ public class ResumeController {
         }
 
         Profile p = profileOpt.get();
-        if (p.getUserId() != null && !p.getUserId().equals(user.getId())) {
-            Map<String, Object> forbidden = new HashMap<>();
-            forbidden.put("status", "forbidden");
-            forbidden.put("message", "Access denied: You cannot delete another user's resume.");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(forbidden);
+        if (!verifyOrClaimOwnership(p, user)) {
+            return forbiddenResponse("Access denied: You do not have permission to delete this resume.");
         }
 
         profileRepository.delete(p);

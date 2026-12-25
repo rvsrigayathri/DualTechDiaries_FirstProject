@@ -3,17 +3,24 @@ package com.dualtechdiaries.resumeapp.controller;
 import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
 import com.dualtechdiaries.resumeapp.security.JwtService;
+import com.dualtechdiaries.resumeapp.service.PasswordResetEmailService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
@@ -26,13 +33,39 @@ public class AuthController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final PasswordResetEmailService passwordResetEmailService;
+    private final long resetTokenTtlMinutes;
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthController(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            PasswordResetEmailService passwordResetEmailService,
+            @Value("${app.password-reset.ttl-minutes:30}") long resetTokenTtlMinutes) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.passwordResetEmailService = passwordResetEmailService;
+        this.resetTokenTtlMinutes = resetTokenTtlMinutes;
+    }
+
+    private String generateSecureResetToken() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    public static String hashResetToken(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashed = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hashed);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 algorithm unavailable", ex);
+        }
     }
 
     public static class RegisterRequest {
@@ -191,26 +224,19 @@ public class AuthController {
         String email = req.email.trim().toLowerCase();
         Optional<User> userOpt = userRepository.findByEmail(email);
 
-        if (userOpt.isEmpty()) {
-            // Secure response to avoid user enumeration
-            resp.put("status", "success");
-            resp.put("message", "If an account exists with this email, password reset instructions have been generated.");
-            return ResponseEntity.ok(resp);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            String rawToken = generateSecureResetToken();
+            user.setResetToken(hashResetToken(rawToken));
+            user.setResetTokenExpiry(LocalDateTime.now().plusMinutes(resetTokenTtlMinutes));
+            userRepository.save(user);
+
+            passwordResetEmailService.sendPasswordResetEmail(user.getEmail(), user.getFullName(), rawToken);
         }
 
-        User user = userOpt.get();
-        String token = UUID.randomUUID().toString();
-        user.setResetToken(token);
-        user.setResetTokenExpiry(LocalDateTime.now().plusHours(1));
-        userRepository.save(user);
-
+        // Identical generic response for registered and unregistered emails (never expose reset tokens)
         resp.put("status", "success");
-        resp.put("message", "Password reset initiated successfully.");
-        // Explicitly identify email delivery status as requested
-        resp.put("emailServiceStatus", "pending_configuration");
-        resp.put("resetToken", token);
-        resp.put("notice", "Direct email dispatch is currently pending SMTP configuration. Your active password reset token has been provided above for verification.");
-
+        resp.put("message", "If an account exists with this email, password reset instructions have been sent.");
         return ResponseEntity.ok(resp);
     }
 
@@ -239,7 +265,8 @@ public class AuthController {
             return ResponseEntity.badRequest().body(resp);
         }
 
-        Optional<User> userOpt = userRepository.findByResetToken(req.token.trim());
+        String tokenHash = hashResetToken(req.token.trim());
+        Optional<User> userOpt = userRepository.findByResetToken(tokenHash);
         if (userOpt.isEmpty()) {
             resp.put("status", "error");
             resp.put("message", "Invalid or expired password reset token.");
