@@ -3,6 +3,7 @@ package com.dualtechdiaries.resumeapp.controller;
 import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
 import com.dualtechdiaries.resumeapp.security.JwtService;
+import com.dualtechdiaries.resumeapp.service.GoogleSheetsUserSyncService;
 import com.dualtechdiaries.resumeapp.service.GoogleTokenVerifierService;
 import com.dualtechdiaries.resumeapp.service.PasswordResetEmailService;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,6 +36,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final GoogleTokenVerifierService googleTokenVerifierService;
+    private final GoogleSheetsUserSyncService googleSheetsUserSyncService;
     private final PasswordResetEmailService passwordResetEmailService;
     private final long resetTokenTtlMinutes;
 
@@ -46,12 +48,14 @@ public class AuthController {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             GoogleTokenVerifierService googleTokenVerifierService,
+            GoogleSheetsUserSyncService googleSheetsUserSyncService,
             PasswordResetEmailService passwordResetEmailService,
             @Value("${app.password-reset.ttl-minutes:30}") long resetTokenTtlMinutes) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.googleTokenVerifierService = googleTokenVerifierService;
+        this.googleSheetsUserSyncService = googleSheetsUserSyncService;
         this.passwordResetEmailService = passwordResetEmailService;
         this.resetTokenTtlMinutes = resetTokenTtlMinutes;
     }
@@ -142,8 +146,9 @@ public class AuthController {
         User user = new User(req.fullName.trim(), email, hashedPassword);
         User saved = userRepository.save(user);
 
-        // Generate JWT token
+        // Generate JWT token & sync to Google Sheets asynchronously
         String token = jwtService.generateToken(saved);
+        googleSheetsUserSyncService.syncUserEventAsync(saved, "REGISTER");
 
         Map<String, Object> userData = new HashMap<>();
         userData.put("id", saved.getId());
@@ -182,6 +187,7 @@ public class AuthController {
 
         User user = userOpt.get();
         String token = jwtService.generateToken(user);
+        googleSheetsUserSyncService.syncUserEventAsync(user, "LOGIN");
 
         Map<String, Object> userData = new HashMap<>();
         userData.put("id", user.getId());
@@ -192,6 +198,18 @@ public class AuthController {
         resp.put("token", token);
         resp.put("user", userData);
 
+        return ResponseEntity.ok(resp);
+    }
+
+    /**
+     * GET /api/auth/google/config - Returns public Google Identity Services configuration status.
+     */
+    @GetMapping("/google/config")
+    public ResponseEntity<Map<String, Object>> getGoogleAuthConfig() {
+        Map<String, Object> resp = new HashMap<>();
+        boolean configured = googleTokenVerifierService.isConfigured();
+        resp.put("configured", configured);
+        resp.put("clientId", configured ? googleTokenVerifierService.getGoogleClientId() : null);
         return ResponseEntity.ok(resp);
     }
 
@@ -220,7 +238,8 @@ public class AuthController {
         }
 
         User user = userRepository.findByEmailIgnoreCase(googleUser.email()).orElse(null);
-        if (user == null) {
+        boolean isNewGoogleUser = (user == null);
+        if (isNewGoogleUser) {
             // New user via Google: create account with unguessable random BCrypt placeholder
             String unguessableHash = passwordEncoder.encode(generateSecureResetToken() + generateSecureResetToken());
             user = new User(googleUser.fullName(), googleUser.email(), unguessableHash);
@@ -247,6 +266,7 @@ public class AuthController {
         }
 
         String jwt = jwtService.generateToken(user);
+        googleSheetsUserSyncService.syncUserEventAsync(user, isNewGoogleUser ? "GOOGLE_REGISTER" : "GOOGLE_LOGIN");
 
         Map<String, Object> userData = new HashMap<>();
         userData.put("id", user.getId());

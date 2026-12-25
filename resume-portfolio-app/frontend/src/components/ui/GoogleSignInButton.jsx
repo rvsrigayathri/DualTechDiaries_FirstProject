@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { fetchGoogleAuthConfig } from '../../api/auth'
 
-const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
+const ENV_GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
 const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
 
 function GoogleLogoSvg() {
@@ -28,25 +29,41 @@ function GoogleLogoSvg() {
 }
 
 /**
- * Renders the Google Identity Services "Continue with Google" button when
- * VITE_GOOGLE_CLIENT_ID is configured, or an explicit configuration prompt if pending.
+ * Renders the Google Identity Services "Continue with Google" button using
+ * VITE_GOOGLE_CLIENT_ID (or falling back to /api/auth/google/config from backend),
+ * or an explicit configuration prompt if GOOGLE_CLIENT_ID is pending.
  */
 export default function GoogleSignInButton({ onSuccess, onError, disabled = false }) {
   const { loginWithGoogle } = useAuth()
   const btnContainerRef = useRef(null)
+  const [clientId, setClientId] = useState(ENV_GOOGLE_CLIENT_ID)
+  const [checkingConfig, setCheckingConfig] = useState(!ENV_GOOGLE_CLIENT_ID)
   const [sdkReady, setSdkReady] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [configNotice, setConfigNotice] = useState('')
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID) return
+    if (ENV_GOOGLE_CLIENT_ID) return
+    let cancelled = false
+    fetchGoogleAuthConfig().then((cfg) => {
+      if (cancelled) return
+      if (cfg.configured && cfg.clientId) {
+        setClientId(cfg.clientId)
+      }
+      setCheckingConfig(false)
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    if (!clientId) return
     let cancelled = false
 
     const initGoogleButton = () => {
       if (cancelled || !window.google?.accounts?.id || !btnContainerRef.current) return
       try {
         window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
+          client_id: clientId,
           callback: async (response) => {
             if (!response?.credential) {
               onError?.('Google did not return a valid credential.')
@@ -110,23 +127,23 @@ export default function GoogleSignInButton({ onSuccess, onError, disabled = fals
       script.removeEventListener('load', handleLoad)
       script.removeEventListener('error', handleErr)
     }
-  }, [loginWithGoogle, onSuccess, onError])
+  }, [clientId, loginWithGoogle, onSuccess, onError])
 
-  if (!GOOGLE_CLIENT_ID) {
+  if (!clientId) {
     return (
       <div className="google-auth-wrapper">
         <button
           type="button"
           className="btn-google-continue"
-          disabled={disabled || submitting}
+          disabled={disabled || submitting || checkingConfig}
           onClick={() =>
             setConfigNotice(
-              'Google Sign-In is pending VITE_GOOGLE_CLIENT_ID (Vercel) & GOOGLE_CLIENT_ID (Render). Please sign in or create an account below.'
+              'Google Sign-In needs GOOGLE_CLIENT_ID added in Render Environment Variables (only one variable needed!). Until added, please use Sign In or Create Account below.'
             )
           }
         >
           <GoogleLogoSvg />
-          <span>Continue with Google</span>
+          <span>{checkingConfig ? 'Checking Google Sign-In…' : 'Continue with Google'}</span>
         </button>
         {configNotice && (
           <div className="google-auth-note" role="status">

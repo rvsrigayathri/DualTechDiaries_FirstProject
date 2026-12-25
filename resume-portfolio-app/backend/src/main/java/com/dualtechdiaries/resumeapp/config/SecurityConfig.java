@@ -88,6 +88,7 @@ public class SecurityConfig {
                     "/api/auth/register",
                     "/api/auth/login",
                     "/api/auth/google",
+                    "/api/auth/google/config",
                     "/api/auth/forgot-password",
                     "/api/auth/reset-password"
                 ).permitAll();

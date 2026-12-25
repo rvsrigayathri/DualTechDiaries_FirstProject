@@ -139,6 +139,30 @@ export async function loginWithGoogleToken(idToken) {
 }
 
 /**
+ * Fetch public Google Sign-In configuration from backend when VITE_GOOGLE_CLIENT_ID is not set at build time.
+ */
+export async function fetchGoogleAuthConfig(timeoutMs = 6000) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/google/config`, {
+      method: 'GET',
+      signal: controller.signal
+    })
+    if (!res.ok) return { configured: false, clientId: '' }
+    const data = await res.json().catch(() => ({}))
+    return {
+      configured: Boolean(data?.configured && data?.clientId),
+      clientId: typeof data?.clientId === 'string' ? data.clientId.trim() : ''
+    }
+  } catch {
+    return { configured: false, clientId: '' }
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+/**
  * Verify current session and retrieve user data with AbortController timeout.
  * Preserves Bearer JWT header and never exposes the token in errors or logs.
  */

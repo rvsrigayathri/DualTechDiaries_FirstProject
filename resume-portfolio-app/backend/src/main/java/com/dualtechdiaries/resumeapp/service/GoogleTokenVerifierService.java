@@ -43,6 +43,10 @@ public class GoogleTokenVerifierService {
         return !googleClientId.isEmpty();
     }
 
+    public String getGoogleClientId() {
+        return googleClientId;
+    }
+
     public VerifiedGoogleUser verifyIdToken(String idToken) {
         if (!isConfigured()) {
             throw new GoogleAuthUnavailableException(

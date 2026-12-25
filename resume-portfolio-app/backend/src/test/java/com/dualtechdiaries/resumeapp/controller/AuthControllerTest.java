@@ -2,6 +2,7 @@ package com.dualtechdiaries.resumeapp.controller;
 
 import com.dualtechdiaries.resumeapp.model.User;
 import com.dualtechdiaries.resumeapp.repository.UserRepository;
+import com.dualtechdiaries.resumeapp.service.GoogleSheetsUserSyncService;
 import com.dualtechdiaries.resumeapp.service.GoogleTokenVerifierService;
 import com.dualtechdiaries.resumeapp.service.PasswordResetEmailService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -40,6 +41,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private GoogleTokenVerifierService googleTokenVerifierService;
+
+    @MockitoBean
+    private GoogleSheetsUserSyncService googleSheetsUserSyncService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -319,6 +323,14 @@ class AuthControllerTest {
 
     @Test
     void googleLogin_createsNewUserAndLinksExistingLocalUser() throws Exception {
+        when(googleTokenVerifierService.isConfigured()).thenReturn(true);
+        when(googleTokenVerifierService.getGoogleClientId()).thenReturn("public-client-id.apps.googleusercontent.com");
+
+        mockMvc.perform(get("/api/auth/google/config"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.configured").value(true))
+                .andExpect(jsonPath("$.clientId").value("public-client-id.apps.googleusercontent.com"));
+
         // 1. First-time Google login creates a user and issues ResumeCraft JWT
         when(googleTokenVerifierService.verifyIdToken("valid-google-token-new"))
                 .thenReturn(new GoogleTokenVerifierService.VerifiedGoogleUser(
